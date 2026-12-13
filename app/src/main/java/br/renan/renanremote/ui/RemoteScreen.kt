@@ -13,7 +13,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -27,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -52,17 +50,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -107,7 +105,7 @@ fun RemoteScreen(
     AnimatedVisibility(
         visibleState = entered,
         modifier = Modifier.fillMaxSize(),
-        enter = fadeIn(tween(500)) + slideInVertically(tween(500)) { it / 6 },
+        enter = fadeIn(tween(400)),
     ) {
         Column(
             modifier = Modifier
@@ -119,9 +117,9 @@ fun RemoteScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Header(irAvailable)
+            Reveal(0) { Header(irAvailable) }
 
-            FeedbackPill(feedback)
+            Reveal(1) { FeedbackPill(feedback) }
 
             AnimatedVisibility(
                 visible = update != null,
@@ -131,37 +129,57 @@ fun RemoteScreen(
                 update?.let { UpdateCard(it, onInstallUpdate) }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RoundKey("Fonte", 64.dp) { press(SamsungKey.SOURCE) }
-                PowerKey(92.dp) { press(SamsungKey.POWER) }
-                RoundKey("Mudo", 64.dp) { press(SamsungKey.MUTE) }
+            Reveal(2) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RoundKey("Fonte", 64.dp, KeyGlyph.SOURCE) { press(SamsungKey.SOURCE) }
+                    PowerKey(92.dp) { press(SamsungKey.POWER) }
+                    RoundKey("Mudo", 64.dp, KeyGlyph.MUTE) { press(SamsungKey.MUTE) }
+                }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                RockerPill("Volume", Modifier.weight(1f), onPlus = { press(SamsungKey.VOL_UP) }, onMinus = { press(SamsungKey.VOL_DOWN) })
-                RockerPill("Canal", Modifier.weight(1f), onPlus = { press(SamsungKey.CH_UP) }, onMinus = { press(SamsungKey.CH_DOWN) })
+            Reveal(3) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    RockerPill(
+                        title = "Volume",
+                        modifier = Modifier.weight(1f),
+                        plus = KeyGlyph.PLUS,
+                        minus = KeyGlyph.MINUS,
+                        onPlus = { press(SamsungKey.VOL_UP) },
+                        onMinus = { press(SamsungKey.VOL_DOWN) },
+                    )
+                    RockerPill(
+                        title = "Canal",
+                        modifier = Modifier.weight(1f),
+                        plus = KeyGlyph.CH_UP,
+                        minus = KeyGlyph.CH_DOWN,
+                        onPlus = { press(SamsungKey.CH_UP) },
+                        onMinus = { press(SamsungKey.CH_DOWN) },
+                    )
+                }
             }
 
-            DPad(press)
+            Reveal(4) { DPad(press) }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                TextKey("Voltar", Modifier.weight(1f)) { press(SamsungKey.BACK) }
-                TextKey("Início", Modifier.weight(1f)) { press(SamsungKey.HOME) }
-                TextKey("Menu", Modifier.weight(1f)) { press(SamsungKey.MENU) }
-                TextKey("Sair", Modifier.weight(1f)) { press(SamsungKey.EXIT) }
+            Reveal(5) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    GlyphKey(KeyGlyph.BACK, "Voltar", Modifier.weight(1f)) { press(SamsungKey.BACK) }
+                    GlyphKey(KeyGlyph.HOME, "Início", Modifier.weight(1f)) { press(SamsungKey.HOME) }
+                    GlyphKey(KeyGlyph.MENU, "Menu", Modifier.weight(1f)) { press(SamsungKey.MENU) }
+                    GlyphKey(KeyGlyph.EXIT, "Sair", Modifier.weight(1f)) { press(SamsungKey.EXIT) }
+                }
             }
 
-            Keypad(press)
+            Reveal(6) { Keypad(press) }
 
             Text(
                 text = "v${BuildConfig.VERSION_NAME} · ${BuildConfig.BUILD_TIME}",
@@ -171,6 +189,20 @@ fun RemoteScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+}
+
+/** Entrada escalonada: cada seção aparece com um pequeno atraso em relação à anterior. */
+@Composable
+private fun Reveal(index: Int, content: @Composable () -> Unit) {
+    val state = remember { MutableTransitionState(false).apply { targetState = true } }
+    val delay = 60 * index
+    AnimatedVisibility(
+        visibleState = state,
+        enter = fadeIn(tween(420, delayMillis = delay)) +
+            slideInVertically(tween(420, delayMillis = delay)) { it / 10 },
+    ) {
+        content()
     }
 }
 
@@ -195,9 +227,9 @@ private fun SamsungKey.label(): String = when (this) {
     else -> name.removePrefix("D")
 }
 
-/** Encolhe a tecla enquanto o dedo está sobre ela e volta com uma mola. */
+/** Encolhe a tecla enquanto o dedo está sobre ela e volta com uma mola; [description] é o nome lido pelo leitor de tela. */
 @Composable
-private fun Modifier.pressScale(src: MutableInteractionSource): Modifier {
+private fun Modifier.pressScale(src: MutableInteractionSource, description: String? = null): Modifier {
     val pressed by src.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.92f else 1f,
@@ -207,7 +239,12 @@ private fun Modifier.pressScale(src: MutableInteractionSource): Modifier {
     return graphicsLayer {
         scaleX = scale
         scaleY = scale
-    }
+    }.then(
+        if (description != null) Modifier.semantics {
+            contentDescription = description
+            role = Role.Button
+        } else Modifier,
+    )
 }
 
 /** Cabeçalho enxuto: só a TV conectada, com ponto de status. */
@@ -243,63 +280,14 @@ private fun PowerKey(size: Dp, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(size).pressScale(src),
+        modifier = Modifier.size(size).pressScale(src, "Ligar"),
         interactionSource = src,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
-        Canvas(Modifier.fillMaxSize().padding(size * 0.3f)) {
-            val stroke = Stroke(width = this.size.minDimension * 0.09f, cap = StrokeCap.Round)
-            val r = this.size.minDimension / 2f
-            drawArc(
-                color = PowerRed,
-                startAngle = -60f,
-                sweepAngle = 300f,
-                useCenter = false,
-                topLeft = Offset(this.size.width / 2f - r * 0.8f, this.size.height / 2f - r * 0.8f + r * 0.1f),
-                size = Size(r * 1.6f, r * 1.6f),
-                style = stroke,
-            )
-            drawLine(
-                color = PowerRed,
-                start = Offset(this.size.width / 2f, this.size.height * 0.05f),
-                end = Offset(this.size.width / 2f, this.size.height * 0.5f),
-                strokeWidth = stroke.width,
-                cap = StrokeCap.Round,
-            )
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            KeyGlyphIcon(KeyGlyph.POWER, PowerRed, Modifier.size(size * 0.42f))
         }
-    }
-}
-
-/** Logo: tile em gradiente, controle com ondas de infravermelho. Desenhado em grade de 108 unidades. */
-@Composable
-fun RemoteLogo(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val s = size.minDimension / 108f
-        drawRoundRect(
-            brush = Brush.linearGradient(listOf(Color(0xFF2EC4B6), Color(0xFF13707A))),
-            topLeft = Offset.Zero,
-            size = size,
-            cornerRadius = CornerRadius(28f * s),
-        )
-        fun wave(r: Float) = drawArc(
-            color = Color.White,
-            startAngle = 180f,
-            sweepAngle = 180f,
-            useCenter = false,
-            topLeft = Offset((54f - r) * s, (41f - r) * s),
-            size = Size(2 * r * s, 2 * r * s),
-            style = Stroke(width = 4f * s, cap = StrokeCap.Round),
-        )
-        wave(16f)
-        wave(9f)
-        drawCircle(PowerRed, radius = 4f * s, center = Offset(54f * s, 41f * s))
-        drawRoundRect(
-            color = Color(0xFF0B0F14),
-            topLeft = Offset(42f * s, 50f * s),
-            size = Size(24f * s, 36f * s),
-            cornerRadius = CornerRadius(12f * s),
-        )
     }
 }
 
@@ -317,6 +305,7 @@ private fun FeedbackPill(feedback: Feedback) {
             label = "feedback",
         ) { fb ->
             Surface(
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 shape = CircleShape,
                 color = if (fb.ok) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.secondaryContainer,
             ) {
@@ -365,19 +354,36 @@ private fun UpdateCard(update: UpdateUi, onInstall: () -> Unit) {
 }
 
 @Composable
-private fun RoundKey(label: String, size: Dp, danger: Boolean = false, onClick: () -> Unit) {
+private fun RoundKey(label: String, size: Dp, glyph: KeyGlyph, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(size).pressScale(src),
+        modifier = Modifier.size(size).pressScale(src, label),
         interactionSource = src,
         shape = CircleShape,
-        color = if (danger) PowerRed else MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = if (danger) Color.White else MaterialTheme.colorScheme.onSurface,
-        shadowElevation = if (danger) 8.dp else 0.dp,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            KeyGlyphIcon(glyph, MaterialTheme.colorScheme.onSurface, Modifier.size(size * 0.36f))
+        }
+    }
+}
+
+/** Tecla retangular com símbolo; o nome fica só para leitura de tela. */
+@Composable
+private fun GlyphKey(glyph: KeyGlyph, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 56.dp).pressScale(src, label),
+        interactionSource = src,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().padding(vertical = 14.dp)) {
+            KeyGlyphIcon(glyph, MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp))
         }
     }
 }
@@ -403,7 +409,14 @@ private fun TextKey(label: String, modifier: Modifier = Modifier, onClick: () ->
 }
 
 @Composable
-private fun RockerPill(title: String, modifier: Modifier, onPlus: () -> Unit, onMinus: () -> Unit) {
+private fun RockerPill(
+    title: String,
+    modifier: Modifier,
+    plus: KeyGlyph,
+    minus: KeyGlyph,
+    onPlus: () -> Unit,
+    onMinus: () -> Unit,
+) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(28.dp),
@@ -414,9 +427,9 @@ private fun RockerPill(title: String, modifier: Modifier, onPlus: () -> Unit, on
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextKey("+", Modifier.fillMaxWidth(), onClick = onPlus)
+            GlyphKey(plus, "$title mais", Modifier.fillMaxWidth(), onPlus)
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextKey("−", Modifier.fillMaxWidth(), onClick = onMinus)
+            GlyphKey(minus, "$title menos", Modifier.fillMaxWidth(), onMinus)
         }
     }
 }
@@ -429,14 +442,14 @@ private fun DPad(press: (SamsungKey) -> Unit) {
         color = MaterialTheme.colorScheme.surface,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            Arrow(Icons.Filled.KeyboardArrowUp, Modifier.align(Alignment.TopCenter).padding(top = 10.dp)) { press(SamsungKey.UP) }
-            Arrow(Icons.Filled.KeyboardArrowDown, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)) { press(SamsungKey.DOWN) }
-            Arrow(Icons.Filled.KeyboardArrowLeft, Modifier.align(Alignment.CenterStart).padding(start = 10.dp)) { press(SamsungKey.LEFT) }
-            Arrow(Icons.Filled.KeyboardArrowRight, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)) { press(SamsungKey.RIGHT) }
+            Arrow(Icons.Filled.KeyboardArrowUp, "Cima", Modifier.align(Alignment.TopCenter).padding(top = 10.dp)) { press(SamsungKey.UP) }
+            Arrow(Icons.Filled.KeyboardArrowDown, "Baixo", Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)) { press(SamsungKey.DOWN) }
+            Arrow(Icons.Filled.KeyboardArrowLeft, "Esquerda", Modifier.align(Alignment.CenterStart).padding(start = 10.dp)) { press(SamsungKey.LEFT) }
+            Arrow(Icons.Filled.KeyboardArrowRight, "Direita", Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)) { press(SamsungKey.RIGHT) }
             val src = remember { MutableInteractionSource() }
             Surface(
                 onClick = { press(SamsungKey.ENTER) },
-                modifier = Modifier.align(Alignment.Center).size(96.dp).pressScale(src),
+                modifier = Modifier.align(Alignment.Center).size(96.dp).pressScale(src, "OK"),
                 interactionSource = src,
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary,
@@ -451,11 +464,11 @@ private fun DPad(press: (SamsungKey) -> Unit) {
 }
 
 @Composable
-private fun Arrow(icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+private fun Arrow(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = modifier.size(64.dp).pressScale(src),
+        modifier = modifier.size(64.dp).pressScale(src, label),
         interactionSource = src,
         shape = CircleShape,
         color = Color.Transparent,
@@ -486,7 +499,7 @@ private fun Keypad(press: (SamsungKey) -> Unit) {
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            TextKey("Info", Modifier.weight(1f)) { press(SamsungKey.INFO) }
+            GlyphKey(KeyGlyph.INFO, "Info", Modifier.weight(1f)) { press(SamsungKey.INFO) }
             TextKey("0", Modifier.weight(1f)) { press(SamsungKey.D0) }
             Spacer(Modifier.weight(1f))
         }
