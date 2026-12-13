@@ -10,8 +10,8 @@ enum class SamsungKey(val command: Int) {
 
 /**
  * Protocolo Samsung32 a 38 kHz. Quadro de 32 bits enviado do bit mais significativo:
- * endereço, endereço invertido, comando, comando invertido. Cada byte vai com os bits espelhados
- * (por isso 0x07 vira 0xE0 e 0x02 vira 0x40, como nos códigos 0xE0E040BF etc.).
+ * endereço, endereço de novo (não invertido), comando, comando invertido. Cada byte vai com os bits
+ * espelhados (por isso 0x07 vira 0xE0 e 0x02 vira 0x40, como nos códigos 0xE0E040BF etc.).
  */
 object SamsungIr {
     const val CARRIER_HZ = 38_000
@@ -20,7 +20,7 @@ object SamsungIr {
     /** Quadro de 32 bits para um comando. */
     fun frame(command: Int): Int =
         (reverse8(ADDRESS) shl 24) or
-            (reverse8(ADDRESS.inv() and 0xFF) shl 16) or
+            (reverse8(ADDRESS) shl 16) or
             (reverse8(command) shl 8) or
             reverse8(command.inv() and 0xFF)
 
