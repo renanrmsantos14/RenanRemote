@@ -38,12 +38,12 @@ class MainActivity : ComponentActivity() {
 }
 
 private val RemoteColors = darkColorScheme(
-    background = Color(0xFF0B0F14),
-    onBackground = Color(0xFFE6EDF3),
-    surface = Color(0xFF131A22),
-    onSurface = Color(0xFFE6EDF3),
-    surfaceVariant = Color(0xFF1C2631),
-    onSurfaceVariant = Color(0xFF8B98A7),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFF2F2F7),
+    surface = Color(0xFF111113),
+    onSurface = Color(0xFFF2F2F7),
+    surfaceVariant = Color(0xFF1C1C1E),
+    onSurfaceVariant = Color(0xFF8E8E93),
     primary = Color(0xFF2EC4B6),
     onPrimary = Color(0xFF04201D),
     secondaryContainer = Color(0xFF3A1A1E),
