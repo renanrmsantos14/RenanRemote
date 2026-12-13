@@ -99,11 +99,9 @@ fun RemoteScreen(
         haptics.performHapticFeedback(
             if (key == SamsungKey.POWER) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
         )
-        feedback = if (ok) {
-            Feedback("Enviado · ${key.label()}", true, System.nanoTime())
-        } else {
-            Feedback("Sem emissor IR", false, System.nanoTime())
-        }
+        val now = System.nanoTime()
+        feedback = if (ok) Feedback("Enviado · ${key.label()}", true, now)
+        else Feedback("Sem emissor IR", false, now)
     }
 
     AnimatedVisibility(
