@@ -137,7 +137,7 @@ fun RemoteScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RoundKey("Fonte", 64.dp) { press(SamsungKey.SOURCE) }
-                RoundKey("Ligar", 92.dp, danger = true) { press(SamsungKey.POWER) }
+                PowerKey(92.dp) { press(SamsungKey.POWER) }
                 RoundKey("Mudo", 64.dp) { press(SamsungKey.MUTE) }
             }
 
@@ -210,36 +210,63 @@ private fun Modifier.pressScale(src: MutableInteractionSource): Modifier {
     }
 }
 
+/** Cabeçalho enxuto: só a TV conectada, com ponto de status. */
 @Composable
 private fun Header(irAvailable: Boolean) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
-        RemoteLogo(Modifier.size(56.dp))
-        Spacer(Modifier.width(14.dp))
-        Column {
-            Text(
-                text = "RenanRemote",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(if (irAvailable) Green else PowerRed),
             )
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(if (irAvailable) Green else PowerRed),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = if (irAvailable) "Samsung 75″ · IR pronto" else "Este celular não tem emissor IR",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = if (irAvailable) "Samsung 75″" else "Sem emissor IR",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+/** Botão de energia: círculo cinza com o símbolo de liga/desliga em vermelho. */
+@Composable
+private fun PowerKey(size: Dp, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.size(size).pressScale(src),
+        interactionSource = src,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Canvas(Modifier.fillMaxSize().padding(size * 0.3f)) {
+            val stroke = Stroke(width = this.size.minDimension * 0.09f, cap = StrokeCap.Round)
+            val r = this.size.minDimension / 2f
+            drawArc(
+                color = PowerRed,
+                startAngle = -60f,
+                sweepAngle = 300f,
+                useCenter = false,
+                topLeft = Offset(this.size.width / 2f - r * 0.8f, this.size.height / 2f - r * 0.8f + r * 0.1f),
+                size = Size(r * 1.6f, r * 1.6f),
+                style = stroke,
+            )
+            drawLine(
+                color = PowerRed,
+                start = Offset(this.size.width / 2f, this.size.height * 0.05f),
+                end = Offset(this.size.width / 2f, this.size.height * 0.5f),
+                strokeWidth = stroke.width,
+                cap = StrokeCap.Round,
+            )
         }
     }
 }
