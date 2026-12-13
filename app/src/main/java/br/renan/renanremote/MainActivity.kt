@@ -1,7 +1,6 @@
 package br.renan.renanremote
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -30,11 +29,7 @@ class MainActivity : ComponentActivity() {
                 RemoteScreen(
                     irAvailable = ir.available,
                     update = update,
-                    onKey = { key ->
-                        if (!ir.send(key)) {
-                            Toast.makeText(context, "Este celular não tem emissor IR", Toast.LENGTH_SHORT).show()
-                        }
-                    },
+                    onKey = { key -> ir.send(key) },
                     onInstallUpdate = { updates.install(context) },
                 )
             }
