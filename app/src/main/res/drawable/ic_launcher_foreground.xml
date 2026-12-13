@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Controle em formato de pílula com ondas de infravermelho. -->
+<!-- Controle em pílula escura com ondas de infravermelho; mesma geometria do logo do app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FF2EC4B6"
-        android:pathData="M42,30h24a6,6 0,0 1,6,6v36a6,6 0,0 1,-6,6h-24a6,6 0,0 1,-6,-6v-36a6,6 0,0 1,6,-6z" />
-    <path
         android:fillColor="#FF0B0F14"
-        android:pathData="M54,48m-5,0a5,5 0,1 1,10,0a5,5 0,1 1,-10,0" />
+        android:pathData="M42,62a12,12 0,0 1,12,-12h0a12,12 0,0 1,12,12v12a12,12 0,0 1,-12,12h0a12,12 0,0 1,-12,-12z" />
+    <path
+        android:fillColor="#FFE63946"
+        android:pathData="M54,41m-4,0a4,4 0,1 1,8,0a4,4 0,1 1,-8,0" />
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3"
+        android:strokeWidth="4"
         android:strokeLineCap="round"
         android:fillColor="#00000000"
-        android:pathData="M54,70 m-6,0 a6,6 0,0 1,12,0 M54,70 m-12,0 a12,12 0,0 1,24,0" />
+        android:pathData="M38,41a16,16 0,0 1,32,0 M45,41a9,9 0,0 1,18,0" />
 </vector>
