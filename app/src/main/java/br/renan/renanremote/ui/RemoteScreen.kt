@@ -302,7 +302,7 @@ internal fun PowerKey(size: Dp, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(size).pressScale(src, "Ligar"),
+        modifier = Modifier.size(size).pressScale(src, "Liga/desliga"),
         interactionSource = src,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -415,11 +415,13 @@ internal fun TextKey(
     label: String,
     modifier: Modifier = Modifier,
     selected: Boolean? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .heightIn(min = 56.dp)
             .pressScale(src)

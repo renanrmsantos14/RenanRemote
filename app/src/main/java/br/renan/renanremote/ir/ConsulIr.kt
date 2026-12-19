@@ -31,6 +31,9 @@ enum class AcModel(val modes: List<AcMode>, val fans: List<AcFan>, val temps: In
 
     /** Verdadeiro se a ventilação pode ser escolhida neste modo. */
     fun usesFan(mode: AcMode): Boolean = if (this == A) mode != AcMode.DRY else mode != AcMode.AUTO
+
+    /** Velocidades que o modo aceita: no modelo A, ventilar não tem automático. */
+    fun fansFor(mode: AcMode): List<AcFan> = if (this == A && mode == AcMode.FAN) fans - AcFan.AUTO else fans
 }
 
 /** O que o controle mostra. Como o ar não responde, é só o que o app enviou por último. */
@@ -42,11 +45,15 @@ data class AcState(
     val fan: AcFan = AcFan.AUTO,
 ) {
     /** Mesmo estado, ajustado ao que o [model] aceita. */
-    fun normalized(): AcState = copy(
-        temp = temp.coerceIn(model.temps),
-        mode = if (mode in model.modes) mode else model.modes.first(),
-        fan = if (fan in model.fans) fan else model.fans.first(),
-    )
+    fun normalized(): AcState {
+        val okMode = if (mode in model.modes) mode else model.modes.first()
+        val okFans = model.fansFor(okMode)
+        return copy(
+            temp = temp.coerceIn(model.temps),
+            mode = okMode,
+            fan = if (fan in okFans) fan else okFans.first(),
+        )
+    }
 }
 
 /** Monta os quadros do ar Consul. Layout dos bytes conferido contra capturas reais (ver ConsulIrTest). */
@@ -99,7 +106,6 @@ object ConsulIr {
             s.fan == AcFan.HIGH -> 1
             s.fan == AcFan.MID -> 2
             s.fan == AcFan.LOW -> 3
-            s.mode == AcMode.FAN -> 3 // ventilar não tem automático
             else -> 0
         }
         b[2] = fan or (if (action == AcAction.POWER) 0x04 else 0)
@@ -110,17 +116,17 @@ object ConsulIr {
             else -> 2
         }
         // Ventilar e seco mandam a temperatura fixa que o controle original manda.
-        val temp = if (s.model.usesTemp(s.mode)) s.temp - 18 else 7
+        val temp = if (s.mode == AcMode.FAN || s.mode == AcMode.DRY) 7 else s.temp - 18
         b[3] = mode or (temp shl 4)
         b[6] = 0x80
-        b[13] = xor(b, 2, 12)
+        b[13] = xorOf(b, 2, 12)
         b[15] = when (action) {
             AcAction.POWER -> 0x01
             AcAction.TEMP -> 0x02
             AcAction.MODE -> 0x06
             AcAction.FAN -> 0x11
         }
-        b[20] = xor(b, 14, 19)
+        b[20] = xorOf(b, 14, 19)
         return b
     }
 
@@ -147,7 +153,7 @@ object ConsulIr {
         return b
     }
 
-    private fun xor(b: IntArray, from: Int, to: Int): Int {
+    private fun xorOf(b: IntArray, from: Int, to: Int): Int {
         var r = 0
         for (i in from..to) r = r xor b[i]
         return r

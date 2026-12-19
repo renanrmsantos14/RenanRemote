@@ -101,6 +101,11 @@ fun AcScreen(
         }
 
         val usesTemp = state.model.usesTemp(state.mode)
+        // No limite da faixa, ou em modo sem temperatura, o toque não envia nada.
+        val stepTemp: (Int) -> Unit = { delta ->
+            val temp = (state.temp + delta).coerceIn(state.model.temps)
+            if (usesTemp && temp != state.temp) send(state.copy(temp = temp), AcAction.TEMP)
+        }
         Reveal(2) { TempDisplay(state.temp, usesTemp) }
 
         Reveal(3) {
@@ -109,26 +114,22 @@ fun AcScreen(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RoundKey("Temperatura menos", 64.dp, KeyGlyph.MINUS) {
-                    if (usesTemp) send(state.copy(temp = (state.temp - 1).coerceIn(state.model.temps)), AcAction.TEMP)
-                }
+                RoundKey("Temperatura menos", 64.dp, KeyGlyph.MINUS) { stepTemp(-1) }
                 PowerKey(92.dp) { send(state.copy(power = !state.power), AcAction.POWER) }
-                RoundKey("Temperatura mais", 64.dp, KeyGlyph.PLUS) {
-                    if (usesTemp) send(state.copy(temp = (state.temp + 1).coerceIn(state.model.temps)), AcAction.TEMP)
-                }
+                RoundKey("Temperatura mais", 64.dp, KeyGlyph.PLUS) { stepTemp(1) }
             }
         }
 
         Reveal(4) {
             Choices("Modo", state.model.modes, state.mode, { it.label() }) {
-                send(state.copy(mode = it), AcAction.MODE)
+                send(state.copy(mode = it).normalized(), AcAction.MODE)
             }
         }
 
         Reveal(5) {
             Choices(
                 title = "Ventilação",
-                options = state.model.fans,
+                options = state.model.fansFor(state.mode),
                 selected = state.fan,
                 label = { it.label() },
                 enabled = state.model.usesFan(state.mode),
@@ -211,8 +212,8 @@ private fun <T> Choices(
         Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             options.forEach { option ->
-                TextKey(label(option), Modifier.weight(1f), selected = option == selected) {
-                    if (enabled) onPick(option)
+                TextKey(label(option), Modifier.weight(1f), selected = option == selected, enabled = enabled) {
+                    onPick(option)
                 }
             }
         }
