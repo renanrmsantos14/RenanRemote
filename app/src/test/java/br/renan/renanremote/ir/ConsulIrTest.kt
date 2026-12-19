@@ -60,6 +60,8 @@ class ConsulIrTest {
         assertEquals("18 8D 00 00 01 00 A6", hex(b(true, AcMode.COOL, AcFan.LOW, 25), AcAction.TEMP))
         assertEquals("18 8C 00 00 11 00 B5", hex(b(true, AcMode.COOL, AcFan.MID, 24), AcAction.FAN))
         assertEquals("18 8C 00 00 21 00 C5", hex(b(true, AcMode.COOL, AcFan.HIGH, 24), AcAction.FAN))
+        assertEquals("18 8C 00 00 02 00 A6", hex(b(true, AcMode.HEAT, AcFan.LOW, 24), AcAction.MODE))
+        // 30 °C: byte de temperatura da captura (0x96); modo e soma recalculados.
         assertEquals("18 96 00 00 02 00 B0", hex(b(true, AcMode.HEAT, AcFan.LOW, 30), AcAction.TEMP))
         assertEquals("18 8D 00 00 00 00 A5", hex(b(true, AcMode.AUTO, AcFan.HIGH, 25), AcAction.MODE))
         assertEquals("18 00 00 00 01 00 19", hex(b(false, AcMode.COOL, AcFan.LOW, 24), AcAction.POWER))
