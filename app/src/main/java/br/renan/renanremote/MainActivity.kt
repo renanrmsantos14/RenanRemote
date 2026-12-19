@@ -4,19 +4,26 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.renan.renanremote.ir.IrSender
+import br.renan.renanremote.ui.AcScreen
+import br.renan.renanremote.ui.Device
 import br.renan.renanremote.ui.RemoteScreen
 import br.renan.renanremote.update.UpdateViewModel
 
 class MainActivity : ComponentActivity() {
     private val ir by lazy { IrSender(this) }
+    private val prefs by lazy { RemotePrefs(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,12 +33,35 @@ class MainActivity : ComponentActivity() {
                 val context = LocalContext.current
                 val updates: UpdateViewModel = viewModel()
                 val update by updates.state.collectAsState()
-                RemoteScreen(
-                    irAvailable = ir.available,
-                    update = update,
-                    onKey = { key -> ir.send(key) },
-                    onInstallUpdate = { updates.install(context) },
-                )
+                var device by remember { mutableStateOf(prefs.device) }
+                var ac by remember { mutableStateOf(prefs.ac) }
+                val onDevice: (Device) -> Unit = {
+                    device = it
+                    prefs.device = it
+                }
+                Crossfade(targetState = device, label = "aparelho") { current ->
+                    when (current) {
+                        Device.TV -> RemoteScreen(
+                            irAvailable = ir.available,
+                            update = update,
+                            onDevice = onDevice,
+                            onKey = { key -> ir.send(key) },
+                            onInstallUpdate = { updates.install(context) },
+                        )
+                        Device.AC -> AcScreen(
+                            irAvailable = ir.available,
+                            update = update,
+                            state = ac,
+                            onDevice = onDevice,
+                            onState = {
+                                ac = it
+                                prefs.ac = it
+                            },
+                            onSend = { state, action -> ir.send(state, action) },
+                            onInstallUpdate = { updates.install(context) },
+                        )
+                    }
+                }
             }
         }
     }

@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,17 +70,21 @@ import br.renan.renanremote.BuildConfig
 import br.renan.renanremote.ir.SamsungKey
 import br.renan.renanremote.update.UpdateUi
 
-private val PowerRed = Color(0xFFE63946)
-private val Green = Color(0xFF2EC4B6)
+internal val PowerRed = Color(0xFFE63946)
+internal val Green = Color(0xFF2EC4B6)
 
 /** Resultado do último toque, mostrado na pílula do topo. [stamp] força a animação mesmo se o texto repetir. */
-private data class Feedback(val text: String, val ok: Boolean, val stamp: Long)
+internal data class Feedback(val text: String, val ok: Boolean, val stamp: Long)
+
+/** Aparelho que o controle comanda. */
+enum class Device { TV, AC }
 
 /** Controle da TV Samsung: cada toque manda uma tecla pelo emissor IR do celular. */
 @Composable
 fun RemoteScreen(
     irAvailable: Boolean,
     update: UpdateUi?,
+    onDevice: (Device) -> Unit,
     onKey: (SamsungKey) -> Boolean,
     onInstallUpdate: () -> Unit,
 ) {
@@ -117,7 +122,7 @@ fun RemoteScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Reveal(0) { Header(irAvailable) }
+            Reveal(0) { DeviceSwitch(Device.TV, irAvailable, onDevice) }
 
             Reveal(1) { FeedbackPill(feedback) }
 
@@ -194,7 +199,7 @@ fun RemoteScreen(
 
 /** Entrada escalonada: cada seção aparece com um pequeno atraso em relação à anterior. */
 @Composable
-private fun Reveal(index: Int, content: @Composable () -> Unit) {
+internal fun Reveal(index: Int, content: @Composable () -> Unit) {
     val state = remember { MutableTransitionState(false).apply { targetState = true } }
     val delay = 60 * index
     AnimatedVisibility(
@@ -229,7 +234,7 @@ private fun SamsungKey.label(): String = when (this) {
 
 /** Encolhe a tecla enquanto o dedo está sobre ela e volta com uma mola; [description] é o nome lido pelo leitor de tela. */
 @Composable
-private fun Modifier.pressScale(src: MutableInteractionSource, description: String? = null): Modifier {
+internal fun Modifier.pressScale(src: MutableInteractionSource, description: String? = null): Modifier {
     val pressed by src.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.92f else 1f,
@@ -247,15 +252,15 @@ private fun Modifier.pressScale(src: MutableInteractionSource, description: Stri
     )
 }
 
-/** Cabeçalho enxuto: só a TV conectada, com ponto de status. */
+/** Cabeçalho: ponto de status do emissor e a troca entre TV e ar. */
 @Composable
-private fun Header(irAvailable: Boolean) {
+internal fun DeviceSwitch(selected: Device, irAvailable: Boolean, onSelect: (Device) -> Unit) {
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -264,23 +269,40 @@ private fun Header(irAvailable: Boolean) {
                     .clip(CircleShape)
                     .background(if (irAvailable) Green else PowerRed),
             )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = if (irAvailable) "Samsung 75″" else "Sem emissor IR",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            Spacer(Modifier.width(10.dp))
+            DeviceTab("Samsung 75″", selected == Device.TV) { onSelect(Device.TV) }
+            DeviceTab("Ar Consul", selected == Device.AC) { onSelect(Device.AC) }
+        }
+    }
+}
+
+@Composable
+private fun DeviceTab(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .semantics {
+                role = Role.Tab
+                this.selected = selected
+            },
+        shape = CircleShape,
+        color = if (selected) MaterialTheme.colorScheme.background else Color.Transparent,
+        contentColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text(label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
 /** Botão de energia: círculo cinza com o símbolo de liga/desliga em vermelho. */
 @Composable
-private fun PowerKey(size: Dp, onClick: () -> Unit) {
+internal fun PowerKey(size: Dp, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(size).pressScale(src, "Ligar"),
+        modifier = Modifier.size(size).pressScale(src, "Liga/desliga"),
         interactionSource = src,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -292,7 +314,7 @@ private fun PowerKey(size: Dp, onClick: () -> Unit) {
 }
 
 @Composable
-private fun FeedbackPill(feedback: Feedback) {
+internal fun FeedbackPill(feedback: Feedback) {
     Box(
         modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
         contentAlignment = Alignment.Center,
@@ -321,7 +343,7 @@ private fun FeedbackPill(feedback: Feedback) {
 }
 
 @Composable
-private fun UpdateCard(update: UpdateUi, onInstall: () -> Unit) {
+internal fun UpdateCard(update: UpdateUi, onInstall: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -354,7 +376,7 @@ private fun UpdateCard(update: UpdateUi, onInstall: () -> Unit) {
 }
 
 @Composable
-private fun RoundKey(label: String, size: Dp, glyph: KeyGlyph, onClick: () -> Unit) {
+internal fun RoundKey(label: String, size: Dp, glyph: KeyGlyph, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
@@ -389,15 +411,25 @@ private fun GlyphKey(glyph: KeyGlyph, label: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun TextKey(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun TextKey(
+    label: String,
+    modifier: Modifier = Modifier,
+    selected: Boolean? = null,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 56.dp).pressScale(src),
+        enabled = enabled,
+        modifier = modifier
+            .heightIn(min = 56.dp)
+            .pressScale(src)
+            .then(if (selected != null) Modifier.semantics { this.selected = selected } else Modifier),
         interactionSource = src,
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = if (selected == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = if (selected == true) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
     ) {
         Box(
             contentAlignment = Alignment.Center,
