@@ -11,12 +11,18 @@ class IrSender(context: Context) {
     /** Verdadeiro se o aparelho tem LED IR (o POCO X5 Pro tem). */
     val available: Boolean get() = manager?.hasIrEmitter() == true
 
-    /** Transmite a tecla. Falso se o aparelho não tem emissor ou a frequência não é suportada. */
-    fun send(key: SamsungKey): Boolean {
+    /** Transmite a tecla da TV. Falso se o aparelho não tem emissor ou a frequência não é suportada. */
+    fun send(key: SamsungKey): Boolean = send(SamsungIr.pattern(SamsungIr.frame(key.command)))
+
+    /** Transmite o estado do ar; [action] é a tecla que o originou. */
+    fun send(state: AcState, action: AcAction): Boolean = send(ConsulIr.pattern(state, action))
+
+    /** TV e ar usam a mesma portadora de 38 kHz. */
+    private fun send(pattern: IntArray): Boolean {
         val m = manager ?: return false
         if (!m.hasIrEmitter()) return false
         return try {
-            m.transmit(carrierFor(m), SamsungIr.pattern(SamsungIr.frame(key.command)))
+            m.transmit(carrierFor(m), pattern)
             true
         } catch (e: IllegalArgumentException) {
             false
