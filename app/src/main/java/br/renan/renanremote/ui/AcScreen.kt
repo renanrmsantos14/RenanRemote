@@ -1,27 +1,36 @@
 package br.renan.renanremote.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,40 +39,41 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import br.renan.renanremote.BuildConfig
 import br.renan.renanremote.ir.AcAction
 import br.renan.renanremote.ir.AcFan
 import br.renan.renanremote.ir.AcMode
 import br.renan.renanremote.ir.AcModel
 import br.renan.renanremote.ir.AcState
-import br.renan.renanremote.update.UpdateUi
+
+private val DialTrack = Color(0xFF2A2A2C)
 
 /**
  * Controle do ar Consul. Cada toque manda o estado inteiro (temperatura, modo e ventilação),
  * como o controle original; [state] é só o que foi enviado por último, porque o ar não responde.
  */
 @Composable
-fun AcScreen(
-    irAvailable: Boolean,
-    update: UpdateUi?,
+internal fun AcScreen(
     state: AcState,
-    onDevice: (Device) -> Unit,
     onState: (AcState) -> Unit,
     onSend: (AcState, AcAction) -> Boolean,
-    onInstallUpdate: () -> Unit,
+    onFeedback: (String, Boolean) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    var feedback by remember {
-        mutableStateOf(
-            if (irAvailable) Feedback("Pronto para enviar", true, 0L)
-            else Feedback("Sem emissor IR", false, 0L),
-        )
-    }
+    var pickModel by remember { mutableStateOf(false) }
 
     val send: (AcState, AcAction) -> Unit = { next, action ->
         // No modelo B o quadro carrega ligado/desligado: mexer em qualquer ajuste liga o ar.
@@ -73,147 +83,193 @@ fun AcScreen(
         haptics.performHapticFeedback(
             if (action == AcAction.POWER) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
         )
-        val now = System.nanoTime()
-        feedback = if (ok) Feedback("Enviado · ${sent.describe(action)}", true, now)
-        else Feedback("Sem emissor IR", false, now)
+        onFeedback(sent.describe(action), ok)
+    }
+
+    val usesTemp = state.model.usesTemp(state.mode)
+    val usesFan = state.model.usesFan(state.mode)
+    // No limite da faixa, ou em modo sem temperatura, o toque não envia nada.
+    val stepTemp: (Int) -> Unit = { delta ->
+        val temp = (state.temp + delta).coerceIn(state.model.temps)
+        if (usesTemp && temp != state.temp) send(state.copy(temp = temp), AcAction.TEMP)
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .systemBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Reveal(0) { DeviceSwitch(Device.AC, irAvailable, onDevice) }
+        TempDial(state, usesTemp, usesFan)
 
-        Reveal(1) { FeedbackPill(feedback) }
-
-        AnimatedVisibility(
-            visible = update != null,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            update?.let { UpdateCard(it, onInstallUpdate) }
+            RoundKey("Temperatura menos", 60.dp, KeyGlyph.MINUS) { stepTemp(-1) }
+            PowerKey(76.dp) { send(state.copy(power = !state.power), AcAction.POWER) }
+            RoundKey("Temperatura mais", 60.dp, KeyGlyph.PLUS) { stepTemp(1) }
         }
 
-        val usesTemp = state.model.usesTemp(state.mode)
-        // No limite da faixa, ou em modo sem temperatura, o toque não envia nada.
-        val stepTemp: (Int) -> Unit = { delta ->
-            val temp = (state.temp + delta).coerceIn(state.model.temps)
-            if (usesTemp && temp != state.temp) send(state.copy(temp = temp), AcAction.TEMP)
-        }
-        Reveal(2) { TempDisplay(state.temp, usesTemp) }
-
-        Reveal(3) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RoundKey("Temperatura menos", 64.dp, KeyGlyph.MINUS) { stepTemp(-1) }
-                PowerKey(92.dp) { send(state.copy(power = !state.power), AcAction.POWER) }
-                RoundKey("Temperatura mais", 64.dp, KeyGlyph.PLUS) { stepTemp(1) }
+        Section("Modo") {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                state.model.modes.forEach { mode ->
+                    TextKey(mode.label(), Modifier.weight(1f), selected = mode == state.mode) {
+                        send(state.copy(mode = mode).normalized(), AcAction.MODE)
+                    }
+                }
             }
         }
 
-        Reveal(4) {
-            Choices("Modo", state.model.modes, state.mode, { it.label() }) {
-                send(state.copy(mode = it).normalized(), AcAction.MODE)
-            }
-        }
-
-        Reveal(5) {
-            Choices(
-                title = "Ventilação",
-                options = state.model.fansFor(state.mode),
-                selected = state.fan,
-                label = { it.label() },
-                enabled = state.model.usesFan(state.mode),
-            ) {
+        Section("Ventilação") {
+            FanRow(state.model.fansFor(state.mode), state.fan, usesFan) {
                 send(state.copy(fan = it), AcAction.FAN)
             }
         }
 
-        // Trocar de modelo não envia nada: só muda o protocolo dos próximos toques.
-        Reveal(6) {
-            Choices(
-                title = "Se o ar não responder, troque o modelo",
-                options = AcModel.entries,
-                selected = state.model,
-                label = { "Modelo ${it.name}" },
-            ) {
-                onState(state.copy(model = it).normalized())
-            }
-        }
-
-        Text(
-            text = "v${BuildConfig.VERSION_NAME} · ${BuildConfig.BUILD_TIME}",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.End,
+        Row(
             modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = { pickModel = true }) {
+                Text(
+                    "Modelo ${state.model.name}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            VersionText()
+        }
+    }
+
+    if (pickModel) {
+        // Trocar de modelo não envia nada: só muda o protocolo dos próximos toques.
+        AlertDialog(
+            onDismissRequest = { pickModel = false },
+            title = { Text("Modelo do ar") },
+            text = { Text("Troque só se o ar parar de responder. Em uso: Modelo ${state.model.name}.") },
+            confirmButton = {
+                Row {
+                    AcModel.entries.forEach { model ->
+                        TextButton(
+                            onClick = {
+                                onState(state.copy(model = model).normalized())
+                                pickModel = false
+                            },
+                        ) {
+                            Text("Modelo ${model.name}")
+                        }
+                    }
+                }
+            },
         )
     }
 }
 
-/** Temperatura enviada por último; apagada nos modos que a ignoram. */
+/** Temperatura enviada por último dentro de um arco que enche conforme ela sobe; apagada nos modos que a ignoram. */
 @Composable
-private fun TempDisplay(temp: Int, enabled: Boolean) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.35f),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 22.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.Top,
-        ) {
-            AnimatedContent(
-                targetState = temp,
-                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) },
-                label = "temperatura",
-            ) { value ->
+private fun TempDial(state: AcState, usesTemp: Boolean, usesFan: Boolean) {
+    val range = state.model.temps
+    val span = (range.endInclusive - range.start).coerceAtLeast(1)
+    val progress by animateFloatAsState(
+        targetValue = if (usesTemp) (state.temp - range.start).toFloat() / span else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "arco",
+    )
+    val accent = MaterialTheme.colorScheme.primary
+    val summary = if (usesFan) "${state.mode.label()} · ventilação ${state.fan.label().lowercase()}" else state.mode.label()
+
+    Box(modifier = Modifier.size(210.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val width = 10.dp.toPx()
+            val topLeft = Offset(width / 2, width / 2)
+            val arcSize = Size(size.width - width, size.height - width)
+            val stroke = Stroke(width, cap = StrokeCap.Round)
+            drawArc(DialTrack, 135f, 270f, false, topLeft, arcSize, style = stroke)
+            if (progress > 0.001f) drawArc(accent, 135f, 270f * progress, false, topLeft, arcSize, style = stroke)
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                modifier = Modifier.alpha(if (usesTemp) 1f else 0.35f),
+                verticalAlignment = Alignment.Top,
+            ) {
+                AnimatedContent(
+                    targetState = state.temp,
+                    transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(90)) },
+                    label = "temperatura",
+                ) { value ->
+                    Text(
+                        text = value.toString(),
+                        style = MaterialTheme.typography.displayLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
                 Text(
-                    text = value.toString(),
-                    style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    text = "°C",
+                    modifier = Modifier.padding(start = 2.dp, top = 10.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
-                text = "°C",
-                modifier = Modifier.padding(start = 4.dp, top = 10.dp),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(summary, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-/** Linha de opções em que uma fica marcada. */
 @Composable
-private fun <T> Choices(
-    title: String,
-    options: List<T>,
-    selected: T,
-    label: (T) -> String,
-    enabled: Boolean = true,
-    onPick: (T) -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.35f),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+private fun Section(title: String, content: @Composable () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            options.forEach { option ->
-                TextKey(label(option), Modifier.weight(1f), selected = option == selected, enabled = enabled) {
-                    onPick(option)
+        content()
+    }
+}
+
+/** Ventilação: "Auto" à parte e as velocidades como barras que crescem, acesas até a escolhida. */
+@Composable
+private fun FanRow(fans: List<AcFan>, selected: AcFan, enabled: Boolean, onPick: (AcFan) -> Unit) {
+    val speeds = listOf(AcFan.LOW, AcFan.MID, AcFan.HIGH).filter { it in fans }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (AcFan.AUTO in fans) {
+            TextKey("Auto", Modifier.width(84.dp), selected = selected == AcFan.AUTO, enabled = enabled) {
+                onPick(AcFan.AUTO)
+            }
+        }
+        Surface(
+            modifier = Modifier.weight(1f).height(KeyHeight).alpha(if (enabled) 1f else 0.35f),
+            shape = KeyShape,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                speeds.forEachIndexed { index, fan ->
+                    val lit = selected != AcFan.AUTO && selected.ordinal >= fan.ordinal
+                    val color by animateColorAsState(
+                        if (lit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                        label = "barra",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable(enabled = enabled, role = Role.RadioButton) { onPick(fan) }
+                            .semantics {
+                                contentDescription = "Ventilação ${fan.label().lowercase()}"
+                                this.selected = selected == fan
+                            }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .fillMaxHeight(0.4f + 0.3f * index)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(color),
+                        )
+                    }
                 }
             }
         }
@@ -235,7 +291,7 @@ private fun AcFan.label(): String = when (this) {
     AcFan.HIGH -> "Alta"
 }
 
-/** Texto da pílula de retorno para o que acabou de ser enviado. */
+/** Texto ao lado da luz do topo para o que acabou de ser enviado. */
 private fun AcState.describe(action: AcAction): String = when (action) {
     // No modelo A a tecla só inverte o estado do ar, então o app não sabe se ligou ou desligou.
     AcAction.POWER -> if (model == AcModel.A) "Liga/desliga" else if (power) "Ligar" else "Desligar"
