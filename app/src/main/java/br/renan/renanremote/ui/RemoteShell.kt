@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.BuildConfig
 import br.renan.renanremote.update.UpdateUi
@@ -120,7 +122,7 @@ private fun StatusBar(title: String, irAvailable: Boolean, feedback: Feedback?) 
         ) {
             Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(1f).widthIn(min = 12.dp))
         Canvas(Modifier.size(22.dp)) {
             val core = 4.dp.toPx()
             drawCircle(color.copy(alpha = 0.45f * pulse.value), radius = core + 7.dp.toPx() * (1f - pulse.value))
@@ -129,7 +131,9 @@ private fun StatusBar(title: String, irAvailable: Boolean, feedback: Feedback?) 
         Spacer(Modifier.width(6.dp))
         Text(
             text = if (irAvailable) feedback?.text ?: "Pronto" else "Sem emissor IR",
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelLarge,
             color = if (ok) MaterialTheme.colorScheme.onSurfaceVariant else PowerRed,
         )

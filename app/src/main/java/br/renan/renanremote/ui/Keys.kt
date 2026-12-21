@@ -98,6 +98,10 @@ private fun rememberRepeat(src: InteractionSource, onClick: () -> Unit): () -> U
                 current()
                 delay(170)
             }
+        } else {
+            // Soltou: o clique de soltar já passou; sem isto, um toque cancelado engoliria o próximo.
+            delay(100)
+            repeated = false
         }
     }
     return {
@@ -169,8 +173,8 @@ internal fun TextKey(
 }
 
 @Composable
-internal fun RoundKey(label: String, size: Dp, glyph: KeyGlyph, onClick: () -> Unit) {
-    Key(label, onClick, Modifier.size(size), shape = CircleShape) {
+internal fun RoundKey(label: String, size: Dp, glyph: KeyGlyph, enabled: Boolean = true, onClick: () -> Unit) {
+    Key(label, onClick, Modifier.size(size), shape = CircleShape, enabled = enabled) {
         KeyGlyphIcon(glyph, LocalContentColor.current, Modifier.size(size * 0.38f))
     }
 }

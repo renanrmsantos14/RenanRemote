@@ -106,9 +106,9 @@ internal fun AcScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundKey("Temperatura menos", 60.dp, KeyGlyph.MINUS) { stepTemp(-1) }
+            RoundKey("Temperatura menos", 60.dp, KeyGlyph.MINUS, usesTemp && state.temp > state.model.temps.first) { stepTemp(-1) }
             PowerKey(76.dp) { send(state.copy(power = !state.power), AcAction.POWER) }
-            RoundKey("Temperatura mais", 60.dp, KeyGlyph.PLUS) { stepTemp(1) }
+            RoundKey("Temperatura mais", 60.dp, KeyGlyph.PLUS, usesTemp && state.temp < state.model.temps.last) { stepTemp(1) }
         }
 
         Section("Modo") {
