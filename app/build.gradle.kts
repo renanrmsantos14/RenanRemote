@@ -65,12 +65,27 @@ android {
         jvmTarget = "17"
     }
 
+    testOptions {
+        // Robolectric (prints das telas) precisa dos recursos do app.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Roborazzi grava os prints em app/build/prints em vez de só comparar.
+            it.systemProperty("roborazzi.test.record", "true")
+            it.maxHeapSize = "2g"
+            // Na VM cloud o Maven Central limita os downloads; scripts/cloud-setup.sh aponta um espelho.
+            System.getenv("ROBOLECTRIC_DEPENDENCY_REPO_URL")?.let { url ->
+                it.systemProperty("robolectric.dependency.repo.url", url)
+            }
+        }
+    }
+
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -81,4 +96,10 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.espresso.core)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 }

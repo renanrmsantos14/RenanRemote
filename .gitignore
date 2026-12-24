@@ -8,3 +8,5 @@ local.properties
 *.jks
 *.apk
 *.sha256
+.verificacao/
+__pycache__/

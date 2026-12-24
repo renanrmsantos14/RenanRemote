@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "RenanRemote"
-include(":app")
+include(":app", ":core")
