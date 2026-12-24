@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Roda em PR e também na main: testes unitários (protocolo IR) e build de debug.
+  # Roda em PR e também na main: testes (protocolos IR, catálogo e prints das telas) e build de debug.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -25,8 +25,27 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      # Robolectric baixa o android-all (~100 MB) para o ~/.m2 se o cache estiver frio.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Testes e build
-        run: ./gradlew testDebugUnitTest assembleDebug -PbuildNumber=${{ github.run_number }}
+        run: ./gradlew :core:test testDebugUnitTest assembleDebug -PbuildNumber=${{ github.run_number }}
+      # Prints das telas (Roborazzi), para conferir a UI sem aparelho.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prints
+          path: app/build/prints
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: relatorio-testes
+          path: |
+            app/build/reports/tests
+            core/build/reports/tests
 
   release:
     needs: test

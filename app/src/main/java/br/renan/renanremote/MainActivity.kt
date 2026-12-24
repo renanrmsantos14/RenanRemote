@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val RemoteColors = darkColorScheme(
+internal val RemoteColors = darkColorScheme(
     background = Color(0xFF000000),
     onBackground = Color(0xFFF2F2F7),
     surface = Color(0xFF111113),

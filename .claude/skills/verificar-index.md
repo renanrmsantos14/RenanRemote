@@ -1,0 +1,2 @@
+# Índice de verificação — RenanRemote
+- verificar-ambiente-cloud | scripts/cloud-setup.sh, .claude/hooks/session-start.sh, .claude/settings.json, CLAUDE.md, gradle/wrapper/gradle-wrapper.properties, gradle/libs.versions.toml, settings.gradle.kts, build.gradle.kts, core/build.gradle.kts, app/build.gradle.kts, .github/workflows/apk.yml | Preparo da VM cloud (Java, Android SDK, espelho do Maven Central) e o build que roda nela e no CI
