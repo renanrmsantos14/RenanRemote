@@ -39,8 +39,9 @@ object Candidates {
     fun of(profiles: List<Profile>): List<Candidate> {
         val groups = Groups()
         for (profile in profiles) {
-            val key = testKeys(profile.type).firstOrNull { profile.code(it) != null } ?: continue
-            groups.add(key, profile.code(key)!!, profile)
+            val (key, code) = testKeys(profile.type)
+                .firstNotNullOfOrNull { key -> profile.code(key)?.let { key to it } } ?: continue
+            groups.add(key, code, profile)
         }
         return groups.candidates()
     }
@@ -55,10 +56,10 @@ object Candidates {
         for (key in refineKeys(type)) {
             if (key in asked) continue
             val groups = Groups()
-            val without = profiles.filter { profile ->
+            val without = mutableListOf<Profile>()
+            for (profile in profiles) {
                 val code = profile.code(key)
-                if (code != null) groups.add(key, code, profile)
-                code == null
+                if (code == null) without += profile else groups.add(key, code, profile)
             }
             val options = groups.candidates()
             if (options.size > 1) return options.map { Candidate(it.key, it.code, it.profiles + without) }

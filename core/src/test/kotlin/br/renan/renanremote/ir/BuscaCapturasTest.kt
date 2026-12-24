@@ -21,7 +21,8 @@ class BuscaCapturasTest {
 
         val codes = LinkedHashMap<IrCode.Parsed, Int>()
         val raws = ArrayList<Raw>()
-        for (file in File(base!!).walk().filter { it.extension == "ir" }.sortedBy { it.path }) {
+        val root = File(base!!)
+        for (file in root.walk().filter { it.extension == "ir" }.sortedBy { it.path }) {
             for (block in flipperBlocks(file)) {
                 parsedCode(block)?.let { codes.merge(it, 1, Int::plus) }
                 // Há blocos brutos incompletos na base: sem nome, portadora ou durações não servem.
@@ -29,7 +30,7 @@ class BuscaCapturasTest {
                 val name = block["name"] ?: continue
                 val carrier = block["frequency"]?.toInt() ?: continue
                 val signal = IrSignal(carrier, numbers(block["data"] ?: continue))
-                raws += Raw(file.relativeTo(File(base)).path, name, signal)
+                raws += Raw(file.relativeTo(root).path, name, signal)
             }
         }
         // Indexa pelo tamanho normalizado; os pares mais comuns da base têm preferência.

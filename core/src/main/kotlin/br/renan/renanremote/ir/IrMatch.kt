@@ -25,10 +25,9 @@ object IrMatch {
             val last = end >= pattern.size - 1
             if (!last && pattern[end] < FRAME_GAP) continue
             val segment = pattern.copyOfRange(start, minOf(end, pattern.size))
-            val kept = previous
-            if (kept == null || (segment.size > REPEAT_FRAME_MAX && !close(kept, segment))) {
-                if (kept != null) out += gapBefore
-                segment.forEach { out += it }
+            if (previous == null || (segment.size > REPEAT_FRAME_MAX && !close(previous, segment))) {
+                if (previous != null) out += gapBefore
+                segment.toCollection(out)
                 previous = segment
             }
             if (last) break

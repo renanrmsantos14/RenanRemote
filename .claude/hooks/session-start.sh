@@ -6,8 +6,8 @@ set -uo pipefail
 [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
 
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}"
-LOG="${CLOUD_SETUP_LOG:-/tmp/cloud-setup.log}"  # override só para testes locais
-DONE="${CLOUD_SETUP_DONE:-/tmp/cloud-setup.done}"
+LOG=/tmp/cloud-setup.log
+DONE=/tmp/cloud-setup.done
 rm -f "$DONE"
 if bash scripts/cloud-setup.sh >> "$LOG" 2>&1; then
   touch "$DONE"

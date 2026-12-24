@@ -13,7 +13,12 @@ import org.junit.Test
 class VetoresFlipperTest {
     private class Message(val code: IrCode.Parsed, val repeat: Boolean)
 
-    private val dir = System.getenv("FLIPPER_IRTEST_DIR")?.let(::File)
+    /** Os `.irtest`; sem a variável, o teste que pede é pulado. */
+    private fun vectorFiles(): List<File> {
+        val dir = System.getenv("FLIPPER_IRTEST_DIR")
+        assumeTrue(dir != null)
+        return File(dir!!).listFiles().orEmpty().sorted()
+    }
 
     /** Blocos com nome viram listas de mensagens: o que vem depois de um `parsed_array` pertence a ele. */
     private fun sections(file: File): Pair<Map<String, List<Message>>, Map<String, IntArray>> {
@@ -54,10 +59,10 @@ class VetoresFlipperTest {
     /** `encoder_inputN` → `encoder_expectedN`: a saída exata do codificador do Flipper, com a tolerância dele. */
     @Test
     fun vetoresDeCodificacao() {
-        assumeTrue(dir != null)
+        val files = vectorFiles()
         val report = StringBuilder()
         var failures = 0
-        for (file in dir!!.listFiles().orEmpty().sorted()) {
+        for (file in files) {
             val (messages, raws) = sections(file)
             var passed = 0
             var total = 0
@@ -90,10 +95,10 @@ class VetoresFlipperTest {
     /** `decoder_inputN` → `decoder_expectedN`: captura real e as mensagens nela. Cada uma tem de aparecer. */
     @Test
     fun vetoresDeDecodificacao() {
-        assumeTrue(dir != null)
+        val files = vectorFiles()
         val report = StringBuilder()
         var failures = 0
-        for (file in dir!!.listFiles().orEmpty().sorted()) {
+        for (file in files) {
             val (messages, raws) = sections(file)
             var passed = 0
             var total = 0

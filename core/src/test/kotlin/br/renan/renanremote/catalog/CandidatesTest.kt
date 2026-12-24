@@ -7,12 +7,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class CandidatesTest {
-    private fun catalog(type: DeviceType): List<Profile> =
-        File("../app/src/main/assets/catalogo", type.fileName).reader().use { CatalogReader.read(type, it) }
-
     private fun nec(command: Long) = IrCode.Parsed(IrProtocol.NEC, 4, command)
 
     private fun tv(model: String, vararg keys: Pair<Key?, IrCode>, names: Map<IrCode, String> = emptyMap()) =
@@ -29,7 +25,7 @@ class CandidatesTest {
 
     @Test
     fun `tv samsung comeca pelo codigo que a tv do usuario usa`() {
-        val samsung = catalog(DeviceType.TV).filter { it.brand == "Samsung" }
+        val samsung = readCatalog(DeviceType.TV).filter { it.brand == "Samsung" }
         val candidates = Candidates.of(samsung)
         assertEquals(IrCode.Parsed(IrProtocol.SAMSUNG32, 0x07, 0x02), candidates.first().code)
         assertEquals(Key.POWER, candidates.first().key)
@@ -40,7 +36,7 @@ class CandidatesTest {
     @Test
     fun `busca automatica percorre o tipo inteiro do mais comum ao mais raro`() {
         for (type in DeviceType.entries) {
-            val profiles = catalog(type)
+            val profiles = readCatalog(type)
             val candidates = Candidates.of(profiles)
             val sizes = candidates.map { it.profiles.size }
             assertEquals("$type em ordem", sizes.sortedDescending(), sizes)

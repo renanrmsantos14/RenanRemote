@@ -69,8 +69,7 @@ object IrEncoder {
         val a = code.address
         val c = code.command
         return when (code.protocol) {
-            // endereço, ~endereço, comando, ~comando
-            IrProtocol.NEC -> nec(a.low(8) or (a.inv().low(8) shl 8) or (c.low(8) shl 16) or (c.inv().low(8) shl 24), 32)
+            IrProtocol.NEC -> nec(withInverses(a, c), 32)
             IrProtocol.NEC_EXT -> nec(a.low(16) or (c.low(16) shl 16), 32)
             // 13 de endereço, 13 invertidos, 8 de comando, 8 invertidos
             IrProtocol.NEC42 ->
@@ -87,10 +86,7 @@ object IrEncoder {
                 500, 1000, 2000,
             )
             // como o NEC, com outros tempos. O Flipper conta 33 bits: o último é só a marca final
-            IrProtocol.PIONEER -> pulseDistance(
-                8500, 4225, a.low(8) or (a.inv().low(8) shl 8) or (c.low(8) shl 16) or (c.inv().low(8) shl 24), 32,
-                500, 500, 1500,
-            )
+            IrProtocol.PIONEER -> pulseDistance(8500, 4225, withInverses(a, c), 32, 500, 500, 1500)
             IrProtocol.KASEIKYO -> pulseDistance(3456, 1728, kaseikyo(a, c), 48, 432, 432, 1296)
             IrProtocol.SIRC -> sirc(c.low(7) or (a.low(5) shl 7), 12)
             IrProtocol.SIRC15 -> sirc(c.low(7) or (a.low(8) shl 7), 15)
@@ -101,6 +97,10 @@ object IrEncoder {
             IrProtocol.RC6 -> Manchester.rc6(toggle, a.toInt(), c.toInt())
         }
     }
+
+    /** Endereço, ~endereço, comando, ~comando (8 bits cada). */
+    private fun withInverses(a: Long, c: Long): Long =
+        a.low(8) or (a.inv().low(8) shl 8) or (c.low(8) shl 16) or (c.inv().low(8) shl 24)
 
     /**
      * 48 bits: fabricante (16), paridade do fabricante (4), gênero 1 (4), gênero 2 (4), comando (10),

@@ -186,8 +186,7 @@ def read_type(source, tipo, names):
             stats["arquivos"] += 1
             parts = os.path.relpath(path, root).split(os.sep)
             brand = clean(parts[0].replace("_", " ")) if len(parts) > 1 else LOOSE_BRAND
-            model_parts = parts[1:] if len(parts) > 1 else parts
-            model = clean("/".join(model_parts)[: -len(".ir")].replace("_", " "))
+            model = clean("/".join(parts[1:] or parts)[: -len(".ir")].replace("_", " "))
             keys, used = [], set()
             for signal in signals(path):
                 code, reason = encode(signal)
@@ -230,13 +229,11 @@ def write(path, lines):
         file.write("".join(line + "\n" for line in lines))
 
 
-def check_commit(source):
+def head_commit(source):
     result = subprocess.run(
         ["git", "-C", source, "rev-parse", "HEAD"], capture_output=True, text=True
     )
-    head = result.stdout.strip()
-    if result.returncode != 0 or head != COMMIT:
-        sys.exit(f"fonte no commit {head or '(sem git)'}; esperado {COMMIT} (--qualquer-commit pula)")
+    return result.stdout.strip()
 
 
 def main():
@@ -247,14 +244,10 @@ def main():
                         help="lista os N nomes sem id mais comuns de cada tipo")
     args = parser.parse_args()
 
-    commit = COMMIT
-    if args.qualquer_commit:
-        result = subprocess.run(
-            ["git", "-C", args.fonte, "rev-parse", "HEAD"], capture_output=True, text=True
-        )
-        commit = result.stdout.strip() or "desconhecido"
-    else:
-        check_commit(args.fonte)
+    head = head_commit(args.fonte)
+    if head != COMMIT and not args.qualquer_commit:
+        sys.exit(f"fonte no commit {head or '(sem git)'}; esperado {COMMIT} (--qualquer-commit pula)")
+    commit = head or "desconhecido"
 
     names = Names(os.path.join(HERE, "nomes.json"))
     os.makedirs(OUTPUT, exist_ok=True)
@@ -278,7 +271,7 @@ def main():
         index.append(f"{tipo}\t{brands}\t{len(profiles)}\t{stats['teclas']}")
         known = stats["com id"]
         table.append((tipo, stats["arquivos"], len(profiles), brands, stats["teclas"],
-                      stats["com id"], f"{100 * known / max(stats['teclas'], 1):.1f}", size))
+                      known, f"{100 * known / max(stats['teclas'], 1):.1f}", size))
         details.append(f"{tipo}: sinônimos repetidos no mesmo perfil: {stats['id repetido']}; "
                        f"descartes: {dict(sorted(discarded.items())) or 'nenhum'}")
         if args.sem_id:

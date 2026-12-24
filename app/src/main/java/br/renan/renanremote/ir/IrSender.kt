@@ -45,11 +45,8 @@ class IrSender(context: Context) {
     }
 
     /** A portadora pedida, se o emissor aceitar; senão a da faixa suportada mais próxima. */
-    private fun carrierFor(m: ConsumerIrManager, wanted: Int): Int {
-        val ranges = m.carrierFrequencies
-        if (ranges.isEmpty() || ranges.any { wanted in it.minFrequency..it.maxFrequency }) return wanted
-        return ranges
+    private fun carrierFor(m: ConsumerIrManager, wanted: Int): Int =
+        m.carrierFrequencies
             .map { wanted.coerceIn(it.minFrequency, it.maxFrequency) }
-            .minBy { abs(it - wanted) }
-    }
+            .minByOrNull { abs(it - wanted) } ?: wanted
 }

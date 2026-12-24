@@ -12,16 +12,12 @@ import java.io.StringReader
 
 /** Confere o asset de verdade, o mesmo que vai dentro do app. */
 class CatalogTest {
-    private val folder = File("../app/src/main/assets/catalogo")
-
     private val catalog: Map<DeviceType, List<Profile>> by lazy {
-        DeviceType.entries.associateWith { type ->
-            File(folder, type.fileName).reader().use { CatalogReader.read(type, it) }
-        }
+        DeviceType.entries.associateWith(::readCatalog)
     }
 
     private fun rawKeys(type: DeviceType): List<List<String>> =
-        File(folder, type.fileName).readLines().map { it.split('\t') }.filter { it[0] == "K" }
+        File(catalogFolder, type.fileName).readLines().map { it.split('\t') }.filter { it[0] == "K" }
 
     @Test
     fun `todo codigo e todo id do asset sao validos`() {
@@ -48,7 +44,7 @@ class CatalogTest {
 
     @Test
     fun `perfis, marcas e teclas batem com o indice`() {
-        val index = File(folder, "indice.txt").readLines()
+        val index = File(catalogFolder, "indice.txt").readLines()
             .filterNot { it.startsWith("#") || it.startsWith("commit") }
             .map { it.split('\t') }
             .associate { it[0] to it.drop(1).map(String::toInt) }
