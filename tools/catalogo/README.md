@@ -26,6 +26,8 @@ K	<id ou vazio>	<nome original>	<código no texto do IrCode>
 
 Cada `K` pertence ao último `P`. O leitor ignora registro que não conhece.
 
+Gravação bruta com mais de 2 s (o máximo que o Android transmite de uma vez) é tecla segurada: fica só o primeiro quadro, até a primeira pausa de 20 ms. Se não há essa pausa ou o quadro é curto demais para ser um comando, a tecla fica de fora.
+
 `indice.txt` traz o commit da fonte e, por tipo, `tipo, marcas, perfis, teclas`.
 
 ## Licença

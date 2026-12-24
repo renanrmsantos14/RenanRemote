@@ -83,26 +83,44 @@ object Candidates {
                 groups.add(entry.key ?: Key.OK, entry.code, profile)
             }
         }
-        val keys = slots.values.map { (entry, groups) -> entry.copy(code = groups.candidates().first().code) }
+        // Com id a tela tem um lugar só e vale a maioria; sem id, cada código diferente é uma tecla.
+        val keys = slots.values.flatMap { (entry, groups) ->
+            val codes = groups.candidates().map { it.code }
+            (if (entry.key != null) codes.take(1) else codes).map { entry.copy(code = it) }
+        }
         return first.copy(keys = keys)
     }
 
     /** Junta perfis pelo mesmo código, comparando o sinal com tolerância: gravação bruta também conta. */
     private class Groups {
-        private class Group(val key: Key, var code: IrCode, val signal: IrSignal, val profiles: MutableList<Profile>)
+        private class Group(val key: Key, var code: IrCode, var signals: List<IrSignal>, val profiles: MutableList<Profile>)
 
         private val groups = ArrayList<Group>()
 
         fun add(key: Key, code: IrCode, profile: Profile) {
-            val signal = IrEncoder.encode(code)
-            val group = groups.firstOrNull { it.code == code || IrMatch.same(it.signal, signal) }
-            if (group == null) {
-                groups += Group(key, code, signal, mutableListOf(profile))
-                return
+            val signals = signals(code)
+            val same = groups.filter { group ->
+                group.code == code || group.signals.any { a -> signals.any { b -> IrMatch.same(a, b) } }
+            }
+            val group = same.firstOrNull() ?: Group(key, code, signals, mutableListOf()).also { groups += it }
+            // Duas gravações de RC5 ou RC6 que só o código por protocolo mostra serem a mesma tecla.
+            for (other in same.drop(1)) {
+                group.profiles += other.profiles
+                groups -= other
             }
             group.profiles += profile
             // O código por protocolo tem tempos exatos; fica no lugar de uma gravação.
-            if (group.code is IrCode.Raw && code is IrCode.Parsed) group.code = code
+            if (group.code is IrCode.Raw && code is IrCode.Parsed) {
+                group.code = code
+                group.signals = signals
+            }
+        }
+
+        /** RC5 e RC6 alternam um bit a cada toque: a gravação pode ter pego qualquer um dos dois. */
+        private fun signals(code: IrCode): List<IrSignal> {
+            val plain = IrEncoder.encode(code)
+            val toggled = IrEncoder.encode(code, toggle = true)
+            return if (toggled.pattern.contentEquals(plain.pattern)) listOf(plain) else listOf(plain, toggled)
         }
 
         /** Do grupo com mais perfis ao menor; no empate, a ordem em que apareceram. */

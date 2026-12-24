@@ -38,6 +38,12 @@ PROTOCOLS = {
 DEFAULT_CARRIER = 38000
 CARRIER_RANGE = range(30000, 60001)
 MAX_DURATION = 2**31 - 1
+# O Android recusa transmitir mais de 2 s de uma vez, contando a pausa que o app põe no fim da gravação
+# (RAW_GAP do IrEncoder.kt). Quem passa disso é tecla segurada: as repetições vêm depois de uma pausa longa.
+MAX_SIGNAL = 2_000_000
+RAW_GAP = 40_000
+HELD_GAP = 20_000
+MIN_FRAME = 6
 
 
 def normalize(name):
@@ -155,8 +161,20 @@ def encode(signal):
             return None, "data vazio"
         if not all(re.fullmatch(r"[0-9]+", d) and 0 < int(d) <= MAX_DURATION for d in data):
             return None, "data inválido"
-        return f"R {carrier} " + ",".join(str(int(d)) for d in data), None
+        durations = fit([int(d) for d in data])
+        if not durations:
+            return None, "gravação longa demais para transmitir"
+        return f"R {carrier} " + ",".join(map(str, durations)), None
     return None, "tipo de sinal desconhecido"
+
+
+def fit(durations):
+    """A gravação como cabe numa transmissão: de tecla segurada fica o 1º quadro; vazia se ele não serve."""
+    if sum(durations) + (RAW_GAP if len(durations) % 2 else 0) <= MAX_SIGNAL:
+        return durations
+    end = next((i for i in range(1, len(durations), 2) if durations[i] >= HELD_GAP), 0)
+    frame = durations[:end]
+    return frame if len(frame) >= MIN_FRAME and sum(frame) + RAW_GAP <= MAX_SIGNAL else []
 
 
 def clean(text):

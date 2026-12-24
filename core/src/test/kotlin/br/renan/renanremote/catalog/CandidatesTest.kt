@@ -58,6 +58,19 @@ class CandidatesTest {
     }
 
     @Test
+    fun `gravacoes de rc5 com o bit de alternancia entram no candidato do codigo, em qualquer ordem`() {
+        val code = IrCode.Parsed(IrProtocol.RC5, 0, 0x0C)
+        fun raw(model: String, toggle: Boolean) = IrEncoder.encode(code, toggle).let {
+            tv(model, Key.POWER to IrCode.Raw(it.carrierHz, it.pattern))
+        }
+        val profiles = listOf(raw("A", toggle = false), raw("B", toggle = true), tv("C", Key.POWER to code))
+        for (order in listOf(profiles, profiles.reversed())) {
+            assertEquals(listOf(code), Candidates.of(order).map { it.code })
+            assertEquals(3, Candidates.of(order).single().profiles.size)
+        }
+    }
+
+    @Test
     fun `perfil sem ligar e testado pela tecla seguinte e perfil sem tecla de teste fica de fora`() {
         val soMudo = tv("A", Key.MUTE to nec(1))
         val soMenu = tv("B", Key.MENU to nec(2))
@@ -100,5 +113,16 @@ class CandidatesTest {
         assertEquals(nec(6), merged.code(Key.MUTE))
         assertEquals("tecla sem id se junta pelo nome", listOf("Netflix"), merged.keys.filter { it.key == null }.map { it.name })
         assertEquals(a, Candidates.merge(listOf(a)))
+    }
+
+    @Test
+    fun `juntar perfis nao perde tecla sem id que tem mais de um codigo`() {
+        val hub1 = nec(0x41)
+        val hub2 = nec(0x42)
+        val hub = mapOf<IrCode, String>(hub1 to "smart_hub", hub2 to "Smart_Hub")
+        val a = tv("A", Key.POWER to nec(8), null to hub1, null to hub2, names = hub)
+        val b = tv("B", Key.POWER to nec(8), null to hub2, names = hub)
+        val c = tv("C", Key.POWER to nec(8), null to hub2, names = hub)
+        assertEquals(listOf(nec(8), hub2, hub1), Candidates.merge(listOf(a, b, c)).keys.map { it.code })
     }
 }

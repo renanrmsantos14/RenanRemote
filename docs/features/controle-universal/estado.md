@@ -34,16 +34,16 @@
 | 24/12/2026 | 2 PRs em vez de 4: (1) base, motor e catálogo, sem mudar tela; (2) todas as telas novas de uma vez | Cada merge publica no POCO: tela pela metade não pode chegar à família; o PR 1 prova no aparelho que nada quebrou | Claude |
 
 ## Tarefas e provas
-| # | Tarefa | Depende de | Cenários (IDs da spec) | Modelo | Feita |
-|---|---|---|---|---|---|
-| 1 | Motor de sinais: `IrSignal`, codificadores dos protocolos do catálogo, envio em qualquer portadora. Prova: testes contra capturas reais no CI | — | C15 | Sonnet | |
-| 2 | Catálogo: gerador a partir do Flipper-IRDB, asset, leitor, nomes de tecla normalizados, candidatos do assistente (desempate e busca automática). Prova: testes no CI e contagem por tipo | 1 | C14, C5, C6 | Sonnet | |
-| 3 | Base visual e prints no CI: tema, teclas, ilustrações por tipo, job de prints, `DESIGN.md`, `CLAUDE.md` com "Ambiente cloud" (tela: emil-design-eng). Prova: prints das telas atuais (antes) e dos componentes | — | C16 | Sonnet | |
-| 4 | Aparelhos salvos, migração e Início (tela: emil-design-eng). Prova: teste da migração e print do Início | 3 | C1, C2 | Sonnet | |
-| 5 | Controles por tipo e barra de troca (tela: emil-design-eng). Prova: print de cada tipo | 1, 2, 4 | C9, C10, C11, C12 | Sonnet | |
-| 6 | Assistente de adicionar aparelho (tela: emil-design-eng). Prova: teste do fluxo e prints dos 3 passos | 2, 5 | C3, C4, C5, C6 | Sonnet | |
-| 7 | Editar aparelho e Sobre (tela: emil-design-eng). Prova: prints | 4 | C13, C14 | Sonnet | |
-| 8 | Prova no POCO, pelo Renan, com o app publicado | 1 a 7 | C7, C8, C17 | — | |
+| # | Tarefa | Depende de | Cenários (IDs da spec) | Feita |
+|---|---|---|---|---|
+| 1 | Motor de sinais: `IrSignal`, codificadores dos protocolos do catálogo, envio em qualquer portadora. Prova: testes contra capturas reais no CI | — | C15 | |
+| 2 | Catálogo: gerador a partir do Flipper-IRDB, asset, leitor, nomes de tecla normalizados, candidatos do assistente (desempate e busca automática). Prova: testes no CI e contagem por tipo | 1 | C14, C5, C6 | |
+| 3 | Base visual e prints no CI: tema, teclas, ilustrações por tipo, job de prints, `DESIGN.md`, `CLAUDE.md` com "Ambiente cloud" (tela: emil-design-eng). Prova: prints das telas atuais (antes) e dos componentes | — | C16 | |
+| 4 | Aparelhos salvos, migração e Início (tela: emil-design-eng). Prova: teste da migração e print do Início | 3 | C1, C2 | |
+| 5 | Controles por tipo e barra de troca (tela: emil-design-eng). Prova: print de cada tipo | 1, 2, 4 | C9, C10, C11, C12 | |
+| 6 | Assistente de adicionar aparelho (tela: emil-design-eng). Prova: teste do fluxo e prints dos 3 passos | 2, 5 | C3, C4, C5, C6 | |
+| 7 | Editar aparelho e Sobre (tela: emil-design-eng). Prova: prints | 4 | C13, C14 | |
+| 8 | Prova no POCO, pelo Renan, com o app publicado | 1 a 7 | C7, C8, C17 | |
 
 ## Pendências e fora de escopo
 - Marca do som e da outra TV ou outro ar: perguntar ao montar a prova no POCO.

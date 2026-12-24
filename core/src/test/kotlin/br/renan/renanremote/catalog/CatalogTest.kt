@@ -1,6 +1,7 @@
 package br.renan.renanremote.catalog
 
 import br.renan.renanremote.ir.IrCode
+import br.renan.renanremote.ir.IrEncoder
 import br.renan.renanremote.ir.IrProtocol
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -27,6 +28,18 @@ class CatalogTest {
                 assertEquals("$type $fields", 4, fields.size)
                 assertTrue("$type: id ${fields[1]}", fields[1].isEmpty() || fields[1] in ids)
                 assertNotNull("$type: $fields", IrCode.parse(fields[3]))
+            }
+        }
+    }
+
+    @Test
+    fun `todo sinal do asset cabe numa transmissao do android`() {
+        for ((type, profiles) in catalog) {
+            for (profile in profiles) {
+                for (key in profile.keys) {
+                    val micros = IrEncoder.encode(key.code).pattern.sumOf { it.toLong() }
+                    assertTrue("$type ${profile.source} ${key.name}: $micros µs", micros <= 2_000_000)
+                }
             }
         }
     }
