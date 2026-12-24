@@ -38,7 +38,7 @@
 | 24/12/2026 | Ar Consul modelo A ganhou "O ar está ligado?" no controle, e o assistente pede o ar desligado | O liga/desliga do A só inverte: o app pode ficar ao contrário do ar (achado da revisão) | Claude |
 | 24/12/2026 | Cartão de aparelho com ligar e desligar separados alterna a cada toque, começando por ligar | Sem isso a maioria das luzes ficava sem liga/desliga no Início | Claude |
 | 24/12/2026 | Envio do infravermelho e gravação dos aparelhos fora da thread da tela, em fila | Sinal longo (até 2 s) parava a tela | Claude |
-| 24/12/2026 | Segurança: revisado, 3 achados baixos. Corrigidos: link do protótipo fora do repositório público; hash conferido no download das ferramentas do Android | Passo de segurança do PR | Claude |
+| 24/12/2026 | Segurança: revisado, 3 achados baixos. Corrigidos: link do protótipo fora do repositório público; hash conferido no download das ferramentas do Android. Aceito: o JDK de reserva do preparo da VM segue sem hash | Passo de segurança do PR. O JDK de reserva só é baixado se a imagem vier sem Java, numa VM descartável e sem segredo, e a versão "mais recente" não tem hash fixo | Claude |
 | 24/12/2026 | Nomes de aparelhos e cômodos entram no backup do Android da conta de quem usa | Dado pouco sensível, e o backup traz os aparelhos ao trocar de celular; `allowBackup` já era ligado | Claude |
 
 ## Tarefas e provas
@@ -63,7 +63,6 @@
 - Na busca automática do ar o Consul não entra (ele tem marca própria, no topo da lista).
 - Quem instalar a versão nova e só abrir depois de outra atualização recebe "TV Samsung" e "Ar Consul" sem nunca ter usado (dá para excluir).
 - Os testes de print gravam a imagem e não comparam com uma referência: corte de texto só é pego por quem abre o print.
-- Preparo da VM: o JDK de reserva (Temurin, só se a imagem vier sem Java) é baixado sem conferir hash.
 - Publicação: o job `test` na `main` roda bibliotecas de teste de terceiros e pode gravar o cache do Gradle que o job `release` (com a chave de assinatura) reaproveita. Suspeita não confirmada do passo de segurança; a trava seria desligar o cache no `release`. Decisão do Renan, porque mexe na publicação.
 - `AppTest` confere "1.420 controles · commit 677dcea" na tela Sobre: regenerar o catálogo exige atualizar o teste.
 
