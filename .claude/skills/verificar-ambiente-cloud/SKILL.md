@@ -18,6 +18,7 @@ description: "Verifica o preparo da VM das sessões cloud do Claude Code no Rena
 6. Abra um print de `app/build/prints` e confira que é a tela, não uma imagem vazia.
 
 ## Casos de borda
+- As ferramentas do Android (`commandlinetools`) têm versão e SHA-256 fixos no script: trocou a versão, troque o hash junto (o do arquivo oficial), senão o setup para no download.
 - `dl.google.com` fora dos domínios do ambiente: o script para em `ERRO` no download do SDK e o hook mostra `FALHOU`; a sessão serve só para ler e editar.
 - 429 do Maven Central mesmo com o espelho (artefato que só existe lá): rode de novo com `--max-workers=2 --no-parallel`; nunca `--refresh-dependencies` (refaz todos os downloads e piora o limite).
 - Várias sessões ou agentes na mesma VM: nunca `./gradlew --stop` (derruba o build dos outros).

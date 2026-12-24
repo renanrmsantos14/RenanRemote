@@ -17,6 +17,7 @@ COMPILE_SDK="$(sed -n 's/^ *compileSdk *= *\([0-9]*\).*/\1/p' app/build.gradle.k
 # build-tools: o padrão do AGP 8.7 (o app não fixa buildToolsVersion).
 SDK_PACKAGES=("platforms;android-$COMPILE_SDK" "build-tools;34.0.0")
 CMDLINE_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+CMDLINE_TOOLS_SHA256="2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258"
 
 mkdir -p "$BASE"
 # Uma execução por vez (hook de startup/resume/clear, ou um setup órfão após o timeout do hook).
@@ -65,6 +66,7 @@ SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
 if [ ! -x "$SDKMANAGER" ]; then
   log "Baixando Android command-line tools (dl.google.com)"
   "${CURL[@]}" -o "$TMP/tools.zip" "$CMDLINE_TOOLS_URL"
+  echo "$CMDLINE_TOOLS_SHA256  $TMP/tools.zip" | sha256sum -c --quiet -
   if command -v unzip >/dev/null; then unzip -q "$TMP/tools.zip" -d "$TMP/tools"
   else
     python3 -c 'import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$TMP/tools.zip" "$TMP/tools"
