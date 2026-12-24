@@ -4,13 +4,13 @@
 - Pronto quando: no POCO, com o app publicado, o Renan adiciona a TV Samsung e o ar Consul pelo assistente novo e controla os dois; catálogo por marca com TV, som, decodificador, projetor, ventilador e luz; protocolos testados contra capturas reais; prints das telas novas no PR.
 - Fora do escopo: ar-condicionado de todas as marcas (fase 2; o Consul segue funcionando), Wi-Fi da smart TV (fase 3), cenas, widget e atalho rápido (fase 4), Play Store, aprender tecla do controle original (o POCO só emite IR).
 - Nível: 2 (várias telas, catálogo novo, não cabe numa sessão)
-- Etapa: 4 de 7 Go
-- Próximo passo: card do Go · com você
+- Etapa: 5 de 7 Construir
+- Próximo passo: tarefas 1 e 3 em paralelo · sozinho
 - Branch e PR: claude/kind-cerf-ois421 · ainda não
 - Protótipo: direção D, mescla de A (preto, âmbar, teclas, barra de troca) e B (cartões ilustrados por cômodo, assistente com a pergunta) · `prints/prototipo.png` · canvas https://claude.ai/artifact/T5X92nAkqit8mCxHWKt6tQ
-- Go: pendente
+- Go: 24/12/2026 19:11 por Renan (clique no card do Go)
 - PROD: não se aplica (merge na main publica o APK; só com ok do Renan)
-- Atualizado: 24/12/2026 19:15
+- Atualizado: 24/12/2026 19:11
 
 ## Decisões
 | Data | Decisão | Por quê | Quem decidiu |
