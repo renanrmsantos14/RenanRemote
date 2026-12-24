@@ -80,7 +80,7 @@ class AppTest {
     fun toqueAbreOControleEToqueLongoNaoAbre() {
         start(sampleTv)
         compose.onNodeWithText("TV Samsung").performClick()
-        compose.onNodeWithText("Editar").assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("Editar TV Samsung").assertIsDisplayed().performClick()
         compose.onNodeWithContentDescription("Nome").assertIsDisplayed()
         back()
         back()
@@ -91,7 +91,7 @@ class AppTest {
     fun excluirPedeConfirmacaoESaiDoInicio() {
         val store = start(sampleTv, sampleAc)
         compose.onNodeWithText("Ar Consul").performClick()
-        compose.onNodeWithText("Editar").performClick()
+        compose.onNodeWithContentDescription("Editar Ar Consul").performClick()
         compose.onNodeWithText("Excluir aparelho").performScrollTo().performClick()
         compose.onNodeWithText("Cancelar").performClick()
         assertEquals(2, store.devices.value.size)

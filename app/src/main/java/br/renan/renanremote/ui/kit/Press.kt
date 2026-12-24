@@ -20,12 +20,12 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Chama [action] já, de novo após a espera inicial e depois a cada intervalo, até ser cancelada. */
-internal suspend fun repeatWhileHeld(action: () -> Unit) {
-    action()
+/** Chama [first] já e [again] após a espera inicial e depois a cada intervalo, até ser cancelada. */
+internal suspend fun repeatWhileHeld(first: () -> Unit, again: () -> Unit) {
+    first()
     delay(RemoteMotion.HOLD_DELAY_MS)
     while (true) {
-        action()
+        again()
         delay(RemoteMotion.HOLD_INTERVAL_MS)
     }
 }
@@ -59,8 +59,14 @@ internal fun rememberLit(source: InteractionSource): Boolean {
  * Quem usa cuida da semântica de clique (leitor de tela).
  */
 @Composable
-internal fun Modifier.holdRepeat(source: MutableInteractionSource, onFire: () -> Unit, onDown: () -> Unit): Modifier {
+internal fun Modifier.holdRepeat(
+    source: MutableInteractionSource,
+    onFire: () -> Unit,
+    onRepeat: () -> Unit,
+    onDown: () -> Unit,
+): Modifier {
     val fire by rememberUpdatedState(onFire)
+    val again by rememberUpdatedState(onRepeat)
     val down by rememberUpdatedState(onDown)
     return pointerInput(source) {
         coroutineScope {
@@ -69,7 +75,7 @@ internal fun Modifier.holdRepeat(source: MutableInteractionSource, onFire: () ->
                     val press = PressInteraction.Press(position)
                     source.tryEmit(press)
                     down()
-                    val repeating = launch(start = CoroutineStart.UNDISPATCHED) { repeatWhileHeld { fire() } }
+                    val repeating = launch(start = CoroutineStart.UNDISPATCHED) { repeatWhileHeld({ fire() }, { again() }) }
                     var released = false
                     try {
                         released = tryAwaitRelease()

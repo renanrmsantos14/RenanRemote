@@ -36,7 +36,7 @@ class RepeatWhileHeldTest {
     private fun firesAfter(heldMs: Long): Int {
         var count = 0
         runTest {
-            val job = launch { repeatWhileHeld { count++ } }
+            val job = launch { repeatWhileHeld({ count++ }, { count++ }) }
             advanceTimeBy(heldMs)
             runCurrent()
             job.cancel()

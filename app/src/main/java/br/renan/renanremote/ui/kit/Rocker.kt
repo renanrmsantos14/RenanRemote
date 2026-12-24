@@ -26,7 +26,7 @@ enum class RockerOrientation { Vertical, Horizontal }
 private val EndSize = 52.dp
 
 /**
- * Balancim: um rótulo entre duas pontas que repetem ao segurar.
+ * Balancim: um rótulo entre duas pontas, que repetem ao segurar se [repeat].
  * Vertical: aumentar em cima. Horizontal: aumentar à direita (como Volume e Canal no controle da TV).
  */
 @Composable
@@ -42,6 +42,9 @@ fun Rocker(
     decreaseEnabled: Boolean = true,
     increaseDescription: String = "$label mais",
     decreaseDescription: String = "$label menos",
+    repeat: Boolean = true,
+    onIncreaseRepeat: () -> Unit = onIncrease,
+    onDecreaseRepeat: () -> Unit = onDecrease,
 ) {
     RockerFrame(
         label = label,
@@ -51,13 +54,13 @@ fun Rocker(
         increase = {
             CircleKey(
                 increaseIcon, increaseDescription, onIncrease, diameter = EndSize,
-                tone = KeyTone.Ghost, enabled = increaseEnabled, repeat = true,
+                tone = KeyTone.Ghost, enabled = increaseEnabled, repeat = repeat, onRepeat = onIncreaseRepeat,
             )
         },
         decrease = {
             CircleKey(
                 decreaseIcon, decreaseDescription, onDecrease, diameter = EndSize,
-                tone = KeyTone.Ghost, enabled = decreaseEnabled, repeat = true,
+                tone = KeyTone.Ghost, enabled = decreaseEnabled, repeat = repeat, onRepeat = onDecreaseRepeat,
             )
         },
     )

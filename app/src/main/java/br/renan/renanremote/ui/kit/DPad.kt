@@ -25,6 +25,7 @@ fun DPad(
     onKey: (DPadKey) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Set<DPadKey> = DPadKey.entries.toSet(),
+    onRepeat: (DPadKey) -> Unit = onKey,
 ) {
     DPadFrame(modifier) { key, place ->
         val ok = key == DPadKey.Ok
@@ -36,6 +37,7 @@ fun DPad(
             shape = CircleShape,
             enabled = key in enabled,
             repeat = !ok,
+            onRepeat = { onRepeat(key) },
         ) {
             DPadContent(key)
         }

@@ -44,6 +44,7 @@ import br.renan.renanremote.ui.edit.EditScreen
 import br.renan.renanremote.ui.home.HomeScreen
 import br.renan.renanremote.ui.kit.CircleKey
 import br.renan.renanremote.ui.kit.RemoteIcons
+import br.renan.renanremote.ui.remote.DeviceRemote
 import br.renan.renanremote.ui.theme.RemoteMotion
 import br.renan.renanremote.ui.theme.RemotePalette
 import br.renan.renanremote.ui.theme.RemoteType

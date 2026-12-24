@@ -82,6 +82,7 @@ fun DeviceHeader(
     hasEmitter: Boolean = true,
     on: Boolean = true,
     onBack: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
 ) {
     var level by remember { mutableStateOf(LED_REST) }
     val animations = rememberAnimationsEnabled()
@@ -100,7 +101,7 @@ fun DeviceHeader(
             level = LED_REST
         }
     }
-    DeviceHeaderFace(type, name, subtitle, command, level, modifier, hasEmitter, on, onBack)
+    DeviceHeaderFace(type, name, subtitle, command, level, modifier, hasEmitter, on, onBack, onEdit)
 }
 
 /** Desenho da faixa, sem estado. */
@@ -115,6 +116,7 @@ fun DeviceHeaderFace(
     hasEmitter: Boolean = true,
     on: Boolean = true,
     onBack: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         // Sem largura para nome e comando lado a lado, o comando entra na segunda linha.
@@ -140,8 +142,7 @@ fun DeviceHeaderFace(
                     on = on,
                     animate = false,
                 )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(name, style = RemoteType.Title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                HeaderTitle(name, onEdit, Modifier.weight(1f)) {
                     if (compact && sent != null) {
                         CommandText(sent, TextAlign.Start)
                     } else {
@@ -168,6 +169,26 @@ fun DeviceHeaderFace(
             }
             if (!hasEmitter) NoEmitterNotice()
         }
+    }
+}
+
+/** Nome e segunda linha. Com [onEdit] o bloco inteiro abre a edição, marcado por um lápis. */
+@Composable
+private fun HeaderTitle(name: String, onEdit: (() -> Unit)?, modifier: Modifier, second: @Composable () -> Unit) {
+    val content: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(name, style = RemoteType.Title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // O lápis vai na segunda linha, que é curta: o nome fica com a largura toda.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.weight(1f, fill = false)) { second() }
+                if (onEdit != null) KeyIcon(RemoteIcons.Edit, 13.dp, RemotePalette.TextSecondary)
+            }
+        }
+    }
+    if (onEdit == null) {
+        Box(modifier) { content() }
+    } else {
+        RemoteKey("Editar $name", onEdit, modifier, KeyTone.Ghost) { content() }
     }
 }
 

@@ -33,8 +33,11 @@ de 248 com OK de 100. Cartão com canto 28 e borda interna de 1 dp. Margem de te
   Tecla nova parte de `RemoteKey`, que já traz brilho, escala, vibração e alvo mínimo.
 - Tecla que o controle não tem: `enabled = false` (apagada, sem resposta). Não esconder: o desenho do
   controle não muda de um perfil para outro.
-- Segurar repete (400 ms, depois a cada 110 ms) só em volume, canal, setas e afins; o ar não repete.
-  Tecla que repete dispara ao encostar: não a coloque em área que rola.
+- Segurar repete (400 ms, depois a cada 110 ms) só em volume, canal, setas, brilho e trapézio; o ar
+  não repete. O toque chama `onClick` e cada repetição chama `onRepeat` (o emissor manda outro quadro
+  na tecla segurada). Tecla que repete dispara ao encostar: não a coloque em área que rola.
+- Controles (`ui/remote`): o miolo só rola quando a tela não comporta. O nome no topo abre a edição
+  (lápis na segunda linha). Em folha, as teclas usam o tom `Raised`, senão somem no fundo do cartão.
 - `KeyFace`, `DPadFace`, `RockerFace`, `ChoiceChipFace` e `DeviceHeaderFace` são só desenho, para prints.
 
 ## Movimento (`RemoteMotion`)

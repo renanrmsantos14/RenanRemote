@@ -118,7 +118,8 @@ fun KeyFace(
 /**
  * Tecla base: toque com brilho e vibração, alvo de pelo menos 48 dp.
  * [description] é o nome para o leitor de tela (nulo quando o texto visível já diz).
- * [enabled] falso = o controle não tem essa tecla. [repeat] repete enquanto o dedo fica.
+ * [enabled] falso = o controle não tem essa tecla. [repeat] repete enquanto o dedo fica: o toque
+ * chama [onClick] e cada repetição chama [onRepeat] (o emissor manda outro quadro na tecla segurada).
  */
 @Composable
 fun RemoteKey(
@@ -131,6 +132,7 @@ fun RemoteKey(
     repeat: Boolean = false,
     background: Color = tone.idle,
     contentColor: Color = tone.content,
+    onRepeat: () -> Unit = onClick,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -148,7 +150,7 @@ fun RemoteKey(
             onClick()
         }
         enabled -> Modifier
-            .holdRepeat(source, onFire = onClick, onDown = vibrate)
+            .holdRepeat(source, onFire = onClick, onRepeat = onRepeat, onDown = vibrate)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 onClick {
@@ -210,8 +212,17 @@ fun IconKey(
     tone: KeyTone = KeyTone.Normal,
     enabled: Boolean = true,
     repeat: Boolean = false,
+    onRepeat: () -> Unit = onClick,
 ) {
-    RemoteKey(description, onClick, modifier.height(RemoteSizes.KeyHeight), tone, enabled = enabled, repeat = repeat) {
+    RemoteKey(
+        description,
+        onClick,
+        modifier.height(RemoteSizes.KeyHeight),
+        tone,
+        enabled = enabled,
+        repeat = repeat,
+        onRepeat = onRepeat,
+    ) {
         KeyIcon(icon)
     }
 }
@@ -275,6 +286,7 @@ fun CircleKey(
     iconSize: Dp = if (diameter >= RemoteSizes.PowerKey) 30.dp else RemoteSizes.KeyIcon,
     background: Color = tone.idle,
     iconTint: Color = tone.content,
+    onRepeat: () -> Unit = onClick,
 ) {
     RemoteKey(
         description,
@@ -286,6 +298,7 @@ fun CircleKey(
         repeat,
         background,
         iconTint,
+        onRepeat,
     ) {
         KeyIcon(icon, iconSize)
     }
