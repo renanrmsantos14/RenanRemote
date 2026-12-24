@@ -44,7 +44,9 @@ internal fun AcBasicRemote(pad: Pad, open: (Panel) -> Unit, modifier: Modifier =
 
     val cool = coolStates.filterValues(pad::has)
     val heat = heatStates.filterValues(pad::has)
-    val states = if (mode == BasicMode.Heat || cool.isEmpty()) heat else cool
+    // + e − só existem gravados para frio e calor: fora deles, mandam frio e a tela passa a dizer isso.
+    val stepMode = if (mode == BasicMode.Heat || cool.isEmpty()) BasicMode.Heat else BasicMode.Cool
+    val states = if (stepMode == BasicMode.Heat) heat else cool
     val shownTemp = states.nearest(temp)
 
     fun sendState(from: Map<Int, Key>, degree: Int) {
@@ -52,7 +54,12 @@ internal fun AcBasicRemote(pad: Pad, open: (Panel) -> Unit, modifier: Modifier =
         sentTemp = true
         pad.press(from.getValue(degree))
     }
-    fun step(degree: Int?): (() -> Unit)? = degree?.let { { sendState(states, it) } }
+    fun step(degree: Int?): (() -> Unit)? = degree?.let {
+        {
+            mode = stepMode
+            sendState(states, it)
+        }
+    }
     fun keyStep(key: Key): (() -> Unit)? = if (pad.has(key)) ({ pad.press(key) }) else null
 
     /** A tecla de cada modo: com temperaturas gravadas, frio e calor mandam a da tela. */

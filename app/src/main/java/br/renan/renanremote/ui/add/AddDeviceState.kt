@@ -36,8 +36,9 @@ internal sealed interface Trial {
     }
 
     class Consul(val model: AcModel) : Trial {
-        // O modelo A inverte o ligado a cada envio; o B só liga, então o ar precisa estar desligado.
-        override val key = if (model == AcModel.A) Key.POWER else Key.POWER_ON
+        // O B só liga e o A inverte o ligado a cada envio: com o ar desligado antes do teste, o "sim"
+        // deixa o estado salvo igual ao do ar nos dois.
+        override val key = Key.POWER_ON
         val state = AcState(model = model, power = true).normalized()
     }
 }

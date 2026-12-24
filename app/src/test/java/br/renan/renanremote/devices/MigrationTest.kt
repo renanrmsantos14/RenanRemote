@@ -31,7 +31,7 @@ class MigrationTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val catalog = assetCatalog()
     private val prefs: SharedPreferences get() = context.getSharedPreferences("remote", Context.MODE_PRIVATE)
-    private val store by lazy { DeviceStore(File(folder.root, "devices.json")) }
+    private val store by lazy { DeviceStore(File(folder.root, "devices.json"), Runnable::run) }
 
     private fun migrate(updated: Boolean = true) = runBlocking { migrateLegacy(prefs, updated, store, catalog) }
 

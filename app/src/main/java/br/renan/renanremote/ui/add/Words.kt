@@ -27,10 +27,9 @@ internal fun instruction(type: DeviceType, key: Key): String = when (key) {
     else -> "Aponte para ${type.noun} e toque"
 }
 
-internal fun tiebreakInstruction(type: DeviceType, key: Key): String = when (key) {
-    Key.POWER_OFF, Key.OFF -> "Deixe ${type.noun} ${type.stateOn}. Agora o ${keyName(key)}"
-    else -> "Agora o ${keyName(key)}"
-}
+/** O teste de ligar pode ter deixado o aparelho desligado, e desligado ele não responde a mais nada. */
+internal fun tiebreakInstruction(type: DeviceType, key: Key): String =
+    "Com ${type.noun} ${type.stateOn}, teste ${keyName(key)}"
 
 internal fun question(type: DeviceType, key: Key): String {
     val light = type == DeviceType.LIGHT

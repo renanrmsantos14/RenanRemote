@@ -10,11 +10,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import br.renan.renanremote.catalog.DeviceType
+import br.renan.renanremote.catalog.Key
 import br.renan.renanremote.devices.Device
 import br.renan.renanremote.devices.DeviceStore
 import br.renan.renanremote.devices.Driver
 import br.renan.renanremote.ir.AcAction
 import br.renan.renanremote.ir.FakeEmitter
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -24,7 +27,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w393dp-h873dp-xxhdpi")
@@ -38,7 +40,7 @@ class AppTest {
     private val emitter = FakeEmitter()
 
     private fun start(vararg devices: Device): DeviceStore {
-        val store = DeviceStore(File(folder.root, "devices.json"))
+        val store = DeviceStore(File(folder.root, "devices.json"), Runnable::run)
         store.replaceAll(devices.toList())
         compose.setContent { RenanRemoteApp(store, assetCatalog(), emitter, null, {}) }
         return store
@@ -118,6 +120,14 @@ class AppTest {
         compose.runOnIdle { assertEquals(listOf(powerCode), emitter.pressed) }
         // Só o envio: não abre o controle.
         compose.onNodeWithContentDescription("Sobre").assertIsDisplayed()
+    }
+
+    @Test
+    fun ligaDesligaDoCartaoAlternaQuandoLigarEDesligarSaoSeparados() {
+        start(device(DeviceType.LIGHT, keys(Key.ON, Key.OFF), "Luz"))
+        val power = compose.onNodeWithContentDescription("Ligar ou desligar Luz")
+        repeat(3) { power.performClick() }
+        compose.runOnIdle { assertEquals(listOf(code(Key.ON), code(Key.OFF), code(Key.ON)), emitter.pressed) }
     }
 
     @Test

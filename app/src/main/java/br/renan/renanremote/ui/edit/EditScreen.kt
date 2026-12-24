@@ -108,7 +108,7 @@ fun EditScreen(
 
 @Composable
 private fun Identity(device: Device) {
-    // No ar Consul o modelo que vale é o do estado, que o controle pode trocar.
+    // No ar Consul o modelo vive no estado.
     val model = when (val driver = device.driver) {
         is Driver.Consul -> driver.state.model.title
         is Driver.Keys -> device.model

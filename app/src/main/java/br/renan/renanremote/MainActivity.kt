@@ -3,6 +3,7 @@ package br.renan.renanremote
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 
 /** O que o app cria uma vez só e atravessa a recriação da tela. */
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -41,12 +43,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _store.value = withContext(Dispatchers.IO) {
                 val store = DeviceStore(File(app.filesDir, "devices.json"))
                 val info = app.packageManager.getPackageInfo(app.packageName, 0)
-                migrateLegacy(
-                    prefs = app.getSharedPreferences("remote", Context.MODE_PRIVATE),
-                    updated = info.firstInstallTime != info.lastUpdateTime,
-                    store = store,
-                    catalog = catalog,
-                )
+                try {
+                    migrateLegacy(
+                        prefs = app.getSharedPreferences("remote", Context.MODE_PRIVATE),
+                        updated = info.firstInstallTime != info.lastUpdateTime,
+                        store = store,
+                        catalog = catalog,
+                    )
+                } catch (e: IOException) {
+                    // Catálogo que não leu: o app abre sem os aparelhos antigos e tenta de novo na próxima vez.
+                    Log.w("AppViewModel", "Migração não rodou", e)
+                }
                 store
             }
         }

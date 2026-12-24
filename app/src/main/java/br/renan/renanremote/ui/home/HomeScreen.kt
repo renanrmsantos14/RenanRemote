@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +46,6 @@ import br.renan.renanremote.catalog.Key
 import br.renan.renanremote.devices.Device
 import br.renan.renanremote.devices.Driver
 import br.renan.renanremote.ir.AcAction
-import br.renan.renanremote.ir.AcMode
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.IrEmitter
 import br.renan.renanremote.ui.joinDots
@@ -86,6 +86,7 @@ fun HomeScreen(
     val active = rooms.firstOrNull { it.equals(room, ignoreCase = true) }
     val shown = if (active == null) devices else devices.filter { it.room.equals(active, ignoreCase = true) }
     val scope = rememberCoroutineScope()
+    val lastOn = remember { mutableMapOf<String, Boolean>() }
 
     val card: @Composable (Device, Modifier, Boolean) -> Unit = { device, cardModifier, featured ->
         HomeCard(
@@ -93,7 +94,7 @@ fun HomeScreen(
             featured,
             onOpen = { onOpen(device) },
             onEdit = { onEdit(device) },
-            onPower = powerAction(device, emitter) { onConsulState(device, it) },
+            onPower = powerAction(device, emitter, lastOn) { onConsulState(device, it) },
             cardModifier,
         )
     }
@@ -214,7 +215,7 @@ private fun HomeCard(
     val on = ac?.power ?: true
     val detail = when {
         ac == null -> device.brand
-        ac.power -> if (ac.mode == AcMode.AUTO) "Automático" else ac.mode.label
+        ac.power -> ac.mode.label
         else -> "Desligado"
     }
     DeviceCard(
@@ -231,10 +232,30 @@ private fun HomeCard(
     )
 }
 
-/** O liga/desliga do cartão, ou nulo se o aparelho não tem a tecla. */
-private fun powerAction(device: Device, emitter: IrEmitter, onConsulState: (AcState) -> Unit): (() -> Unit)? =
+/**
+ * O liga/desliga do cartão, ou nulo se o aparelho não tem a tecla. Controle com ligar e desligar
+ * separados alterna a cada toque, começando por ligar: [lastOn] guarda o que cada um mandou por último.
+ */
+private fun powerAction(
+    device: Device,
+    emitter: IrEmitter,
+    lastOn: MutableMap<String, Boolean>,
+    onConsulState: (AcState) -> Unit,
+): (() -> Unit)? =
     when (val driver = device.driver) {
-        is Driver.Keys -> driver.code(Key.POWER)?.let { code -> { emitter.press(code) } }
+        is Driver.Keys -> {
+            val toggle = driver.code(Key.POWER)
+            val on = driver.code(Key.POWER_ON) ?: driver.code(Key.ON)
+            val off = driver.code(Key.POWER_OFF) ?: driver.code(Key.OFF)
+            when {
+                toggle != null -> fun() { emitter.press(toggle) }
+                on != null && off != null -> fun() {
+                    val turnOn = lastOn[device.id] != true
+                    if (emitter.press(if (turnOn) on else off)) lastOn[device.id] = turnOn
+                }
+                else -> (on ?: off)?.let { only -> { emitter.press(only) } }
+            }
+        }
         is Driver.Consul -> fun() {
             val next = driver.state.copy(power = !driver.state.power)
             // Sem envio, o ar não mudou: o estado fica como estava.

@@ -44,41 +44,41 @@ class DeviceStoreTest {
 
     @Test
     fun gravaELeDeVolta() {
-        DeviceStore(file).apply {
+        DeviceStore(file, Runnable::run).apply {
             add(tv)
             add(ac)
         }
-        assertEquals(listOf(tv, ac), DeviceStore(file).devices.value)
+        assertEquals(listOf(tv, ac), DeviceStore(file, Runnable::run).devices.value)
         assertFalse(File(file.path + ".tmp").exists())
     }
 
     @Test
     fun movePersisteEPosicaoForaDaListaVaiParaAPonta() {
-        val store = DeviceStore(file)
+        val store = DeviceStore(file, Runnable::run)
         listOf(tv, ac, fan).forEach(store::add)
         store.move("v", 0)
-        assertEquals(listOf(fan, tv, ac), DeviceStore(file).devices.value)
+        assertEquals(listOf(fan, tv, ac), DeviceStore(file, Runnable::run).devices.value)
         store.move("v", 99)
-        assertEquals(listOf(tv, ac, fan), DeviceStore(file).devices.value)
+        assertEquals(listOf(tv, ac, fan), DeviceStore(file, Runnable::run).devices.value)
     }
 
     @Test
     fun atualizaERemovePeloId() {
-        val store = DeviceStore(file)
+        val store = DeviceStore(file, Runnable::run)
         store.add(tv)
         store.add(ac)
         store.update(tv.copy(name = "Outra"))
         store.remove("ar")
         // Atualizar um excluído não o traz de volta.
         store.update(ac)
-        assertEquals(listOf(tv.copy(name = "Outra")), DeviceStore(file).devices.value)
+        assertEquals(listOf(tv.copy(name = "Outra")), DeviceStore(file, Runnable::run).devices.value)
     }
 
     @Test
     fun arquivoCorrompidoViraListaVazia() {
         for (text in listOf("", "{", "[1,2]", """{"devices":3}""", "\u0000\u0001")) {
             file.writeText(text)
-            assertEquals(emptyList<Device>(), DeviceStore(file).devices.value)
+            assertEquals(emptyList<Device>(), DeviceStore(file, Runnable::run).devices.value)
         }
     }
 
@@ -94,7 +94,7 @@ class DeviceStoreTest {
                     {"name":"Ruim","code":"Z 1"}]}}
             ]}""",
         )
-        val only = DeviceStore(file).devices.value.single()
+        val only = DeviceStore(file, Runnable::run).devices.value.single()
         assertEquals("tv", only.id)
         assertEquals(
             listOf(ProfileKey(null, "Power", IrCode.Parsed(IrProtocol.SAMSUNG32, 7, 2))),

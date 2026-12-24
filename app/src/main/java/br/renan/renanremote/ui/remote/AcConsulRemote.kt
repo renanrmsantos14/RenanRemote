@@ -36,6 +36,10 @@ import br.renan.renanremote.ui.theme.RemoteSizes
 /**
  * Ar Consul: cada toque manda o estado inteiro, como o controle original. O ar não responde, então
  * [state] é só o que foi enviado por último. Desligado, só o liga/desliga age.
+ *
+ * No modelo A o liga/desliga só inverte o ar: se alguém usar o controle original, o app fica ao
+ * contrário e travaria as teclas com o ar ligado. Por isso ele pergunta como o ar está e acerta o
+ * estado sem enviar nada.
  */
 @Composable
 internal fun AcConsulRemote(
@@ -76,7 +80,18 @@ internal fun AcConsulRemote(
                 diameter = RemoteSizes.RoundKey,
                 background = RemotePalette.KeyOnArt,
             )
-            Temperature(current.temp, line, dimmed = !on || !usesTemp, up = step(1), down = step(-1))
+            Temperature(
+                current.temp,
+                line,
+                dimmed = !on || !usesTemp,
+                up = step(1),
+                down = step(-1),
+                fix = if (model != AcModel.A) {
+                    null
+                } else {
+                    (if (on) "O ar está desligado?" else "O ar está ligado?") to { onState(current.copy(power = !on)) }
+                },
+            )
         }
         SectionLabel("Modo", Modifier.fillMaxWidth())
         KeyRow {

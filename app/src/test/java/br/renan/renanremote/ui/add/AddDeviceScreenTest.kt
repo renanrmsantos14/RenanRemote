@@ -81,6 +81,29 @@ class AddDeviceScreenTest {
     }
 
     @Test
+    fun toqueDuploNoSimNaoSalvaSemPassarPeloNome() {
+        open()
+        click("Ar-condicionado")
+        waitFor("Minha marca não está aqui")
+        compose.onNodeWithContentDescription("Buscar marca").performTextReplacement("consul")
+        click("Consul")
+        testKey().performClick()
+        compose.onNodeWithText("O ar ligou?").assertExists()
+        compose.mainClock.autoAdvance = false
+        click("Sim, funcionou")
+        compose.mainClock.advanceTimeBy(SAVE_GUARD_MS / 2)
+        // O "Salvar" aparece no lugar do "Sim": o segundo toque cai nele.
+        click("Salvar")
+        compose.mainClock.advanceTimeBy(100)
+        assertEquals(null, done)
+
+        compose.mainClock.advanceTimeBy(SAVE_GUARD_MS)
+        click("Salvar")
+        compose.mainClock.advanceTimeBy(100)
+        assertEquals("Ar Consul", done?.name)
+    }
+
+    @Test
     fun voltarNoPrimeiroPassoSaiSemSalvar() {
         open()
         compose.onNodeWithContentDescription("Voltar").performClick()

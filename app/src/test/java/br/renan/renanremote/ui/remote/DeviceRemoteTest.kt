@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -21,6 +22,7 @@ import br.renan.renanremote.devices.Device
 import br.renan.renanremote.devices.Driver
 import br.renan.renanremote.ir.AcAction
 import br.renan.renanremote.ir.AcMode
+import br.renan.renanremote.ir.AcModel
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.FakeEmitter
 import br.renan.renanremote.ui.code
@@ -210,6 +212,34 @@ class DeviceRemoteTest {
         val heat = compose.onNode(hasText("Calor") and hasClickAction())
         heat.performClick()
         heat.assertIsSelected()
+    }
+
+    @Test
+    fun arConsulModeloAAcertaOEstadoSemEnviar() {
+        // O liga/desliga do A só inverte: se o app ficou ao contrário do ar, a pessoa acerta aqui.
+        show(consul(AcState(model = AcModel.A, power = false)))
+        compose.onNodeWithText("O ar está ligado?").performClick()
+        compose.onNodeWithText("O ar está desligado?").assertIsDisplayed()
+        key("Temperatura mais").assertIsEnabled()
+        compose.runOnIdle {
+            assertTrue(emitter.states.isEmpty())
+            assertEquals(listOf(AcState(model = AcModel.A, power = true)), states)
+        }
+    }
+
+    @Test
+    fun arConsulModeloBNaoPerguntaOEstado() {
+        show(consul(AcState(model = AcModel.B, power = false)))
+        compose.onNodeWithText("O ar está ligado?").assertDoesNotExist()
+    }
+
+    @Test
+    fun arBasicoNoSecoOMaisMandaFrioEMarcaFrio() {
+        show(device(DeviceType.AC, keys(Key.OFF, Key.DRY, Key.COOL_23, Key.COOL_24)))
+        compose.onNodeWithText("Seco").performClick()
+        key("Temperatura mais").performClick()
+        compose.onNode(hasText("Frio") and hasClickAction()).assertIsSelected()
+        compose.runOnIdle { assertEquals(listOf(code(Key.DRY), code(Key.COOL_24)), emitter.pressed) }
     }
 
     @Test

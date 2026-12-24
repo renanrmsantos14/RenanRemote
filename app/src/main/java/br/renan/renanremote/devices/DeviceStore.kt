@@ -1,15 +1,22 @@
 package br.renan.renanremote.devices
 
+import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
-/** Os aparelhos salvos, na ordem em que aparecem no Início, gravados em [file]. */
-class DeviceStore(private val file: File) {
+/**
+ * Os aparelhos salvos, na ordem em que aparecem no Início, gravados em [file]. A lista muda na hora;
+ * a gravação vai para [io], uma de cada vez e na ordem, para o toque não esperar o disco.
+ */
+class DeviceStore(private val file: File, private val io: Executor = Executors.newSingleThreadExecutor()) {
     private val _devices = MutableStateFlow(read())
     val devices: StateFlow<List<Device>> = _devices.asStateFlow()
 
@@ -31,8 +38,15 @@ class DeviceStore(private val file: File) {
     /** Grava a lista inteira de uma vez, mesmo vazia. */
     @Synchronized
     fun replaceAll(devices: List<Device>) {
-        write(DeviceJson.encode(devices))
         _devices.value = devices
+        io.execute {
+            try {
+                write(DeviceJson.encode(devices))
+            } catch (e: IOException) {
+                // Disco cheio ou erro de E/S: a lista segue valendo nesta sessão e a próxima gravação tenta de novo.
+                Log.w("DeviceStore", "Não gravou os aparelhos", e)
+            }
+        }
     }
 
     @Synchronized
@@ -41,8 +55,11 @@ class DeviceStore(private val file: File) {
         if (next != _devices.value) replaceAll(next)
     }
 
-    private fun read(): List<Device> =
+    private fun read(): List<Device> = try {
         if (file.exists()) DeviceJson.decode(file.readText()) else emptyList()
+    } catch (e: IOException) {
+        emptyList()
+    }
 
     // Arquivo temporário e troca de nome: o app morrendo no meio não deixa a lista pela metade.
     private fun write(text: String) {

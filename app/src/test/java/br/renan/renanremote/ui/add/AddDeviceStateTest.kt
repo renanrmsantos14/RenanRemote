@@ -146,7 +146,7 @@ class AddDeviceStateTest {
         state.pickType(DeviceType.AC)
         state.pickBrand(CONSUL, emptyList())
         assertEquals(2, test.trials.size)
-        assertEquals(Key.POWER, test.trial.key)
+        assertEquals("o A inverte: com o ar desligado antes, o sim deixa o estado certo", Key.POWER_ON, test.trial.key)
         pressNo()
         assertEquals("o B só liga", Key.POWER_ON, test.trial.key)
         state.press()
@@ -224,5 +224,7 @@ class AddDeviceStateTest {
         assertEquals("Deixe o ventilador ligado, aponte e toque", instruction(DeviceType.FAN, Key.POWER_OFF))
         assertEquals("A TV ligou ou desligou?", question(DeviceType.TV, Key.POWER))
         assertEquals("O volume do som aumentou?", question(DeviceType.AUDIO, Key.VOL_UP))
+        // O teste de ligar pode ter desligado a TV; desligada, ela não responde ao desempate.
+        assertEquals("Com a TV ligada, teste Canal +", tiebreakInstruction(DeviceType.TV, Key.CH_UP))
     }
 }

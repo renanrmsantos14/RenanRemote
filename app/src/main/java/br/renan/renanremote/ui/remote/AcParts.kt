@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,7 +16,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.ui.kit.CircleKey
+import br.renan.renanremote.ui.kit.KeyTone
 import br.renan.renanremote.ui.kit.RemoteIcons
+import br.renan.renanremote.ui.kit.RemoteKey
 import br.renan.renanremote.ui.theme.RemoteMotion
 import br.renan.renanremote.ui.theme.RemotePalette
 import br.renan.renanremote.ui.theme.RemoteType
@@ -23,6 +26,7 @@ import br.renan.renanremote.ui.theme.RemoteType
 /**
  * Rodapé do cartão do ar: a temperatura grande (ou um rótulo, quando não há número) e a linha de
  * baixo à esquerda, mais e menos à direita (com [keys]); [up] ou [down] nulo deixa a tecla apagada.
+ * [fix] é uma ação de texto abaixo da linha (rótulo e o que ela faz).
  */
 @Composable
 internal fun BoxScope.Temperature(
@@ -32,6 +36,7 @@ internal fun BoxScope.Temperature(
     up: (() -> Unit)?,
     down: (() -> Unit)?,
     keys: Boolean = true,
+    fix: Pair<String, () -> Unit>? = null,
 ) {
     Row(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 16.dp),
@@ -53,6 +58,18 @@ internal fun BoxScope.Temperature(
                 }
             }
             Text(line, style = RemoteType.Body, color = RemotePalette.TextSecondary)
+            if (fix != null) {
+                val (label, action) = fix
+                RemoteKey(null, action, Modifier.offset(x = (-12).dp), KeyTone.Ghost) {
+                    Text(
+                        label,
+                        Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
+                        style = RemoteType.Secondary,
+                        color = RemotePalette.Accent,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
         if (keys) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
