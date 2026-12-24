@@ -1,0 +1,5 @@
+arquivo: Audio_and_Video_Receivers/Marantz/Marantz_SR_7009_(RC026SR).ir
+tecla: UP
+portadora: 38000
+esperado: P RC5X 10 10
+dados: 1794 1758 952 824 1842 824 902 872 894 880 898 878 900 1760 1840 828 896 878 900 874 904
