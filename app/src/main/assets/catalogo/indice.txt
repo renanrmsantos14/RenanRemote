@@ -1,0 +1,9 @@
+commit	677dcea60a8bcfb4071062bbb6bf518768505628
+# tipo	marcas	perfis	teclas
+tv	122	406	11272
+som	105	300	5391
+decodificador	48	75	1761
+projetor	59	132	2395
+ventilador	96	161	983
+luz	121	177	3345
+ar	103	169	1875
