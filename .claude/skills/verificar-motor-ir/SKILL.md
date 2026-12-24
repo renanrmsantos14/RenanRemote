@@ -16,7 +16,10 @@ description: Verifica o motor de sinais infravermelhos do RenanRemote (IrCode, c
      pulado além de `BuscaCapturasTest.gerar`, que é ferramenta.
 3. Protocolo novo: entra em `IrProtocol`, no `IrEncoder`, com gravação real em `capturas/` e caso em
    `CapturasTest`. `BuscaCapturasTest.gerar` (com `FLIPPER_IRDB_DIR`) acha gravações candidatas na base.
-4. Casos de borda que já quebraram: bit de alternância do RC5/RC6 (`toggle`), sinal bruto de tamanho ímpar
+4. `IrSender` não transmite na thread da tela: os sinais entram numa fila de uma thread só (o emissor só volta
+   quando o sinal acaba) e saem na ordem dos toques; a repetição da tecla segurada é pulada se ainda há sinal saindo.
+   Mudou isso: confira que `press` e `send` nunca são descartados e que nada volta a chamar `transmit` na tela.
+5. Casos de borda que já quebraram: bit de alternância do RC5/RC6 (`toggle`), sinal bruto de tamanho ímpar
    (ganha pausa no fim) e o limite de 2 s por transmissão do Android.
 
 Só no aparelho (não verificado na VM): o emissor de verdade. Depois de mudar codificador de um protocolo que

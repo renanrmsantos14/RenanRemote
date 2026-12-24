@@ -9,7 +9,8 @@ description: Verifica as telas de controle do RenanRemote (TV, decodificador, so
 2. `DeviceRemoteTest` precisa estar verde: cada tecla manda o código dela; tecla que o controle não tem não manda nada;
    segurar volume manda 1 toque e depois só repetições; "mais teclas" lista a tecla sem id pelo nome original; ar
    Consul sobe 1 grau, manda o estado novo e grava; modo sem temperatura trava o +; barra de troca troca para o
-   aparelho certo; sem emissor nada é registrado e o aviso aparece.
+   aparelho certo; sem emissor nada é registrado e o aviso aparece; ar Consul modelo A acerta o estado ("O ar está
+   ligado?") sem enviar nada e o modelo B não pergunta; ar básico marca o modo do estado que o + ou − mandou.
 3. Abra os prints `app/build/prints/controle-*.png` e compare com "D · TV" e "D · Ar" de
    `docs/features/controle-universal/prints/prototipo.png` e com o `DESIGN.md`. Os prints usam controles de verdade do
    catálogo: mudança no catálogo pode mudar quais teclas aparecem acesas.
