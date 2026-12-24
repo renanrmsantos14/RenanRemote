@@ -5,7 +5,7 @@
 - Fora do escopo: ar-condicionado de todas as marcas (fase 2; o Consul segue funcionando), Wi-Fi da smart TV (fase 3), cenas, widget e atalho rápido (fase 4), Play Store, aprender tecla do controle original (o POCO só emite IR).
 - Nível: 2 (várias telas, catálogo novo, não cabe numa sessão)
 - Etapa: 5 de 7 Construir
-- Próximo passo: tarefas 1 e 3 em paralelo · sozinho
+- Próximo passo: tarefas 1, 2 e 3 em paralelo (três cópias do repo), depois PR 1 · sozinho
 - Branch e PR: claude/kind-cerf-ois421 · ainda não
 - Protótipo: direção D, mescla de A (preto, âmbar, teclas, barra de troca) e B (cartões ilustrados por cômodo, assistente com a pergunta) · `prints/prototipo.png` · canvas https://claude.ai/artifact/T5X92nAkqit8mCxHWKt6tQ
 - Go: 24/12/2026 19:11 por Renan (clique no card do Go)
@@ -27,6 +27,11 @@
 | 24/12/2026 | Ar de outras marcas entra na fase 1 só como controle básico (estados gravados da base) | Sai de graça do mesmo motor; o completo é o módulo 2 | Claude |
 | 24/12/2026 | PRs em sequência na branch claude/kind-cerf-ois421: motor e catálogo; base visual e Início; controles; assistente e edição | A sessão só publica nessa branch; cada merge vira versão no POCO | Claude |
 | 24/12/2026 | O #5 (redesenho "console escuro") fica parado; a direção dele é uma das opções do protótipo | Este trabalho refaz as mesmas telas | Claude |
+| 24/12/2026 | Lógica pura (protocolos, catálogo, candidatos) num módulo `core` sem Android; SamsungIr e ConsulIr mudaram para lá | Testa em segundos, sem emulador, e as telas não se misturam com os protocolos | Claude |
+| 24/12/2026 | `dl.google.com` liberado no ambiente Padrão; a VM passa a compilar, testar e tirar os prints | Sem isso cada volta ia ao CI | Renan (aprovação no card do ambiente) |
+| 24/12/2026 | Na VM, Gradle e Robolectric usam o espelho do Maven Central no Google Cloud | O Maven Central responde 429 para o IP de saída da VM | Claude |
+| 24/12/2026 | Capturas reais de teste vêm do Flipper-IRDB (CC0); o firmware do Flipper (GPLv3) serve só de referência de fatos e de vetores rodados na VM, sem copiar nada para o repo | Repositório público: nada de código ou arquivo GPL dentro dele | Claude |
+| 24/12/2026 | 2 PRs em vez de 4: (1) base, motor e catálogo, sem mudar tela; (2) todas as telas novas de uma vez | Cada merge publica no POCO: tela pela metade não pode chegar à família; o PR 1 prova no aparelho que nada quebrou | Claude |
 
 ## Tarefas e provas
 | # | Tarefa | Depende de | Cenários (IDs da spec) | Modelo | Feita |
