@@ -60,7 +60,7 @@ sealed interface IrCode {
                 parts.size == 3 && parts[0] == "R" -> {
                     val carrier = parts[1].toIntOrNull() ?: return null
                     val pattern = parts[2].split(',').map { it.toIntOrNull()?.takeIf { d -> d > 0 } ?: return null }
-                    if (carrier <= 0 || pattern.isEmpty()) null else Raw(carrier, pattern.toIntArray())
+                    if (carrier <= 0) null else Raw(carrier, pattern.toIntArray())
                 }
                 else -> null
             }

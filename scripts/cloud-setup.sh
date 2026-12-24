@@ -80,7 +80,7 @@ if [ "${#MISSING[@]}" -gt 0 ]; then
   log "Instalando no SDK: ${MISSING[*]}"
   # Saída do sdkmanager (barras de progresso) fora do log; as últimas linhas entram nele se falhar.
   (yes 2>/dev/null || true) | "$SDKMANAGER" --sdk_root="$SDK_DIR" "${MISSING[@]}" > "$TMP/sdkmanager.log" 2>&1 \
-    || { tail -20 "$TMP/sdkmanager.log" | tr '\r' '\n' | tail -20 >&2; echo "[cloud-setup] ERRO: sdkmanager falhou." >&2; exit 1; }
+    || { tr '\r' '\n' < "$TMP/sdkmanager.log" | tail -20 >&2; echo "[cloud-setup] ERRO: sdkmanager falhou." >&2; exit 1; }
 fi
 # O sdkmanager pode sair com 0 sem instalar: confere de novo.
 mapfile -t MISSING < <(missing_packages)

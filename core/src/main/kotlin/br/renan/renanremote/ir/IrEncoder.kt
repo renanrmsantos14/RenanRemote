@@ -18,7 +18,7 @@ object IrEncoder {
     fun encode(code: IrCode, toggle: Boolean = false): IrSignal = when (code) {
         is IrCode.Raw -> raw(code)
         is IrCode.Parsed -> {
-            val frame = withGap(code.protocol, frame(code, toggle))
+            val frame = frameWithGap(code, toggle)
             // Sony só obedece a partir de 3 quadros iguais; Pioneer, de 2.
             val times = when (code.protocol) {
                 IrProtocol.SIRC, IrProtocol.SIRC15, IrProtocol.SIRC20 -> 3
@@ -37,7 +37,7 @@ object IrEncoder {
             // que é o que a TV já aceita hoje.
             IrProtocol.NEC, IrProtocol.NEC_EXT, IrProtocol.NEC42, IrProtocol.NEC42_EXT ->
                 IrSignal(carrier(code.protocol), intArrayOf(9000, 2250, 560, NEC_PERIOD - 9000 - 2250 - 560))
-            else -> IrSignal(carrier(code.protocol), withGap(code.protocol, frame(code, toggle)))
+            else -> IrSignal(carrier(code.protocol), frameWithGap(code, toggle))
         }
     }
 
@@ -50,10 +50,11 @@ object IrEncoder {
         else -> 38_000
     }
 
-    /** Acrescenta a pausa que o protocolo deixa depois de um quadro. */
-    private fun withGap(protocol: IrProtocol, frame: IntArray): IntArray {
+    /** Um quadro e a pausa que o protocolo deixa depois dele. */
+    private fun frameWithGap(code: IrCode.Parsed, toggle: Boolean): IntArray {
+        val frame = frame(code, toggle)
         fun rest(period: Int) = (period - frame.sum()).coerceAtLeast(MIN_GAP)
-        return frame + when (protocol) {
+        return frame + when (code.protocol) {
             IrProtocol.NEC, IrProtocol.NEC_EXT, IrProtocol.NEC42, IrProtocol.NEC42_EXT -> rest(NEC_PERIOD)
             IrProtocol.SAMSUNG32 -> 46_000
             IrProtocol.RC5, IrProtocol.RC5X, IrProtocol.RC6 -> 27_000

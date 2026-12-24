@@ -44,7 +44,7 @@ class VetoresFlipperTest {
         var start = 0
         for (i in 1..pattern.size step 2) {
             if (i < pattern.size - 1 && pattern[i] < 7_000) continue
-            var frame = pattern.copyOfRange(start, minOf(i, pattern.size))
+            var frame = pattern.copyOfRange(start, i)
             // Gravação que acaba numa pausa curta: o quadro termina na marca.
             if (frame.size % 2 == 0 && frame.isNotEmpty()) frame = frame.copyOf(frame.size - 1)
             out += gap to frame

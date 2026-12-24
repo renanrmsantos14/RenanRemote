@@ -43,7 +43,7 @@ internal object Manchester {
         fun add(on: Boolean, duration: Int) {
             if (runs.isEmpty() && !on) return
             val lastOn = runs.size % 2 == 1
-            if (runs.isNotEmpty() && on == lastOn) runs[runs.lastIndex] += duration else runs += duration
+            if (on == lastOn) runs[runs.lastIndex] += duration else runs += duration
         }
 
         fun pattern(): IntArray = (if (runs.size % 2 == 0) runs.dropLast(1) else runs).toIntArray()
