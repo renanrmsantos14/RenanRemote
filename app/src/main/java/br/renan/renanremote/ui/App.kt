@@ -39,6 +39,7 @@ import br.renan.renanremote.devices.Driver
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.IrEmitter
 import br.renan.renanremote.ui.about.AboutScreen
+import br.renan.renanremote.ui.add.AddDevice
 import br.renan.renanremote.ui.edit.EditScreen
 import br.renan.renanremote.ui.home.HomeScreen
 import br.renan.renanremote.ui.kit.CircleKey
