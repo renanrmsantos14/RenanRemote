@@ -1,82 +1,73 @@
 package br.renan.renanremote
 
+import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.Crossfade
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import br.renan.renanremote.catalog.CatalogAssets
+import br.renan.renanremote.devices.DeviceStore
+import br.renan.renanremote.devices.migrateLegacy
 import br.renan.renanremote.ir.IrSender
-import br.renan.renanremote.ui.AcScreen
-import br.renan.renanremote.ui.Device
-import br.renan.renanremote.ui.RemoteScreen
+import br.renan.renanremote.ui.RenanRemoteApp
 import br.renan.renanremote.update.UpdateViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
-class MainActivity : ComponentActivity() {
-    private val ir by lazy { IrSender(this) }
-    private val prefs by lazy { RemotePrefs(this) }
+/** O que o app cria uma vez só e atravessa a recriação da tela. */
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    val catalog = CatalogAssets(app.assets::open)
+    val emitter = IrSender(app)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            MaterialTheme(colorScheme = RemoteColors) {
-                val context = LocalContext.current
-                val updates: UpdateViewModel = viewModel()
-                val update by updates.state.collectAsState()
-                var device by remember { mutableStateOf(prefs.device) }
-                var ac by remember { mutableStateOf(prefs.ac) }
-                val onDevice: (Device) -> Unit = {
-                    device = it
-                    prefs.device = it
-                }
-                Crossfade(targetState = device, label = "aparelho") { current ->
-                    when (current) {
-                        Device.TV -> RemoteScreen(
-                            irAvailable = ir.available,
-                            update = update,
-                            onDevice = onDevice,
-                            onKey = { key -> ir.send(key) },
-                            onInstallUpdate = { updates.install(context) },
-                        )
-                        Device.AC -> AcScreen(
-                            irAvailable = ir.available,
-                            update = update,
-                            state = ac,
-                            onDevice = onDevice,
-                            onState = {
-                                ac = it
-                                prefs.ac = it
-                            },
-                            onSend = { state, action -> ir.send(state, action) },
-                            onInstallUpdate = { updates.install(context) },
-                        )
-                    }
-                }
+    private val _store = MutableStateFlow<DeviceStore?>(null)
+
+    /** Nulo enquanto lê os aparelhos e migra, para o Início não piscar vazio. */
+    val store: StateFlow<DeviceStore?> = _store.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _store.value = withContext(Dispatchers.IO) {
+                val store = DeviceStore(File(app.filesDir, "devices.json"))
+                val info = app.packageManager.getPackageInfo(app.packageName, 0)
+                migrateLegacy(
+                    prefs = app.getSharedPreferences("remote", Context.MODE_PRIVATE),
+                    updated = info.firstInstallTime != info.lastUpdateTime,
+                    store = store,
+                    catalog = catalog,
+                )
+                store
             }
         }
     }
 }
 
-internal val RemoteColors = darkColorScheme(
-    background = Color(0xFF000000),
-    onBackground = Color(0xFFF2F2F7),
-    surface = Color(0xFF111113),
-    onSurface = Color(0xFFF2F2F7),
-    surfaceVariant = Color(0xFF1C1C1E),
-    onSurfaceVariant = Color(0xFF8E8E93),
-    primary = Color(0xFF2EC4B6),
-    onPrimary = Color(0xFF04201D),
-    secondaryContainer = Color(0xFF3A1A1E),
-    onSecondaryContainer = Color(0xFFFFB4AB),
-    error = Color(0xFFE63946),
-)
+class MainActivity : ComponentActivity() {
+    private val app: AppViewModel by viewModels()
+    private val updates: UpdateViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            val context = LocalContext.current
+            val store by app.store.collectAsState()
+            val update by updates.state.collectAsState()
+            // Até lá fica o fundo preto da janela.
+            store?.let {
+                RenanRemoteApp(it, app.catalog, app.emitter, update, onInstallUpdate = { updates.install(context) })
+            }
+        }
+    }
+}

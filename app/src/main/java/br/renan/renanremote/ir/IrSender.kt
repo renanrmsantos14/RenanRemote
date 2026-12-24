@@ -21,10 +21,6 @@ class IrSender(context: Context) : IrEmitter {
 
     override fun hold(code: IrCode): Boolean = send(IrEncoder.repeat(code, toggle))
 
-    /** Transmite a tecla da TV. Falso se o aparelho não tem emissor ou a frequência não é suportada. */
-    fun send(key: SamsungKey): Boolean =
-        send(IrSignal(SamsungIr.CARRIER_HZ, SamsungIr.pattern(SamsungIr.frame(key.command))))
-
     /** A portadora do ar é a mesma da TV. */
     override fun send(state: AcState, action: AcAction): Boolean =
         send(IrSignal(SamsungIr.CARRIER_HZ, ConsulIr.pattern(state, action)))
