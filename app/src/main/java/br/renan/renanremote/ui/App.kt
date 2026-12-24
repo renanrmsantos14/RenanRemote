@@ -10,14 +10,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -26,12 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import br.renan.renanremote.catalog.CatalogAssets
 import br.renan.renanremote.devices.Device
 import br.renan.renanremote.devices.DeviceStore
@@ -42,12 +33,9 @@ import br.renan.renanremote.ui.about.AboutScreen
 import br.renan.renanremote.ui.add.AddDevice
 import br.renan.renanremote.ui.edit.EditScreen
 import br.renan.renanremote.ui.home.HomeScreen
-import br.renan.renanremote.ui.kit.CircleKey
-import br.renan.renanremote.ui.kit.RemoteIcons
 import br.renan.renanremote.ui.remote.DeviceRemote
 import br.renan.renanremote.ui.theme.RemoteMotion
 import br.renan.renanremote.ui.theme.RemotePalette
-import br.renan.renanremote.ui.theme.RemoteType
 import br.renan.renanremote.ui.theme.RenanRemoteTheme
 import br.renan.renanremote.ui.theme.rememberAnimationsEnabled
 import br.renan.renanremote.update.UpdateUi
@@ -162,28 +150,5 @@ fun RenanRemoteApp(
                 }
             }
         }
-    }
-}
-
-/** Cômodos já usados, na ordem dos aparelhos, sem repetir por causa de maiúsculas. */
-internal fun rooms(devices: List<Device>): List<String> =
-    devices.map { it.room }.filter { it.isNotBlank() }.distinctBy { it.lowercase() }
-
-/** Topo das telas internas: voltar e o nome da tela. */
-@Composable
-internal fun TopBar(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        CircleKey(RemoteIcons.Left, "Voltar", onBack, diameter = 48.dp)
-        Text(
-            title,
-            modifier = Modifier.semantics { heading() },
-            style = RemoteType.FeaturedTitle,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }

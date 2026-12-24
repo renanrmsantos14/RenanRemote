@@ -1,10 +1,12 @@
 package br.renan.renanremote.ui.remote
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.catalog.Key
+import br.renan.renanremote.ui.SectionLabel
 import br.renan.renanremote.ui.kit.RemoteIcons
 
 @Composable
@@ -29,7 +31,7 @@ internal fun FanRemote(pad: Pad, open: (Panel) -> Unit, modifier: Modifier = Mod
         if (power.off != null) PowerControl(pad, power)
         // O balancim já leva o nome: o rótulo do grupo o repetiria.
         val rocker = speed != levels && (faster != null || slower != null)
-        if (!rocker) SectionLabel("Velocidade")
+        if (!rocker) SectionLabel("Velocidade", Modifier.fillMaxWidth())
         KeyRow {
             when {
                 speed == levels -> levels.forEachIndexed { index, key ->

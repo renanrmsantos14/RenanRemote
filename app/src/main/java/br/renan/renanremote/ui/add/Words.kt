@@ -2,18 +2,8 @@ package br.renan.renanremote.ui.add
 
 import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.catalog.Key
-
-/** Nome curto, para a etapa do topo e a sugestão de nome do aparelho. */
-internal val DeviceType.shortLabel: String
-    get() = when (this) {
-        DeviceType.TV -> "TV"
-        DeviceType.AUDIO -> "Som"
-        DeviceType.SET_TOP_BOX -> "Decodificador"
-        DeviceType.PROJECTOR -> "Projetor"
-        DeviceType.FAN -> "Ventilador"
-        DeviceType.LIGHT -> "Luz"
-        DeviceType.AC -> "Ar"
-    }
+import br.renan.renanremote.ui.kit.shortLabel
+import br.renan.renanremote.ui.remote.label
 
 private val DeviceType.feminine get() = this == DeviceType.TV || this == DeviceType.LIGHT
 
@@ -56,30 +46,11 @@ internal fun question(type: DeviceType, key: Key): String {
     }
 }
 
+/** O nome da tecla numa frase de teste; onde o rótulo do controle não serve, outro. */
 internal fun keyName(key: Key): String = when (key) {
     Key.POWER -> "Ligar ou desligar"
-    Key.POWER_ON, Key.ON -> "Ligar"
-    Key.POWER_OFF, Key.OFF -> "Desligar"
-    Key.MUTE -> "Mudo"
-    Key.VOL_UP -> "Volume +"
-    Key.CH_UP -> "Canal +"
-    Key.MENU -> "Menu"
-    Key.OK -> "OK"
     Key.HOME -> "Início"
-    Key.INPUT -> "Entrada"
-    Key.BACK -> "Voltar"
     Key.UP -> "Seta para cima"
-    Key.BLUETOOTH -> "Bluetooth"
     Key.PLAY_PAUSE -> "Tocar ou pausar"
-    Key.SPEED -> "Velocidade"
-    Key.SPEED_UP -> "Velocidade +"
-    Key.OSCILLATE -> "Oscilar"
-    Key.TIMER -> "Timer"
-    Key.MODE -> "Modo"
-    Key.BRIGHT_UP -> "Brilho +"
-    Key.COLOR_RED -> "Vermelho"
-    Key.COLOR_WHITE -> "Branco"
-    Key.COOL -> "Frio"
-    Key.TEMP_UP -> "Temperatura +"
-    else -> key.name
+    else -> key.label ?: key.name
 }

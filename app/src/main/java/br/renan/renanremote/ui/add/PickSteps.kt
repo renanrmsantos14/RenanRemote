@@ -30,11 +30,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.catalog.CatalogReader
 import br.renan.renanremote.catalog.DeviceType
+import br.renan.renanremote.ui.Field
+import br.renan.renanremote.ui.SectionLabel
+import br.renan.renanremote.ui.fold
 import br.renan.renanremote.ui.kit.DeviceArt
 import br.renan.renanremote.ui.kit.KeyTone
 import br.renan.renanremote.ui.kit.LabelKey
@@ -104,7 +108,7 @@ internal fun BrandStep(
     LaunchedEffect(query) { list.scrollToItem(0) }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Field(step.query, onSearch, "Buscar marca", clearable = true)
+        StepField(step.query, onSearch, "Buscar marca", clearable = true)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 loaded?.failed == true -> Problem("Não deu para ler as marcas", onRetry)
@@ -120,9 +124,9 @@ internal fun BrandStep(
                     contentPadding = PaddingValues(bottom = 8.dp),
                 ) {
                     if (query.isEmpty() && all.size > common.size) {
-                        item { SectionLabel("MAIS COMUNS") }
+                        item { SectionLabel("MAIS COMUNS", stepSection) }
                         items(common) { BrandRow(it, onBrand) }
-                        item { SectionLabel("TODAS") }
+                        item { SectionLabel("TODAS", stepSection) }
                     }
                     items(matches) { BrandRow(it, onBrand) }
                 }
@@ -147,13 +151,28 @@ private fun BrandRow(brand: String, onClick: (String) -> Unit) {
     }
 }
 
+/** Rótulo de grupo nos passos do assistente. */
+internal val stepSection = Modifier.padding(top = 4.dp).semantics { heading() }
+
+/** O campo do assistente: a busca de marca, o nome e o cômodo. */
 @Composable
-internal fun SectionLabel(text: String) {
-    Text(
-        text,
-        Modifier.padding(top = 4.dp).semantics { heading() },
-        style = RemoteType.MonoLabel,
-        color = RemotePalette.TextSecondary,
+internal fun StepField(
+    value: String,
+    onValue: (String) -> Unit,
+    name: String,
+    placeholder: String = name,
+    clearable: Boolean = false,
+) {
+    Field(
+        value,
+        onValue,
+        name,
+        textStyle = RemoteType.Body.copy(fontSize = RemoteType.Title.fontSize),
+        inset = 18.dp,
+        capitalization = KeyboardCapitalization.Words,
+        centered = true,
+        placeholder = placeholder,
+        clearable = clearable,
     )
 }
 

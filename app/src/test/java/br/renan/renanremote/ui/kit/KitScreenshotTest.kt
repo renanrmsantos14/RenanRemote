@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.catalog.DeviceType
+import br.renan.renanremote.ui.printPath
 import br.renan.renanremote.ui.theme.RemotePalette
 import br.renan.renanremote.ui.theme.RemoteShapes
 import br.renan.renanremote.ui.theme.RemoteType
@@ -40,7 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "w393dp-h873dp-xxhdpi")
 class KitScreenshotTest {
     private fun shot(name: String, gap: Dp = 12.dp, content: @Composable ColumnScope.() -> Unit) {
-        captureRoboImage("build/prints/kit-$name.png") {
+        captureRoboImage(printPath("kit-$name")) {
             RenanRemoteTheme {
                 Column(
                     Modifier.fillMaxSize().background(RemotePalette.Background).padding(20.dp),

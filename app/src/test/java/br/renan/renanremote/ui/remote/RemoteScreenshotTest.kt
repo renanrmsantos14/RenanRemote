@@ -1,24 +1,23 @@
 package br.renan.renanremote.ui.remote
 
-import android.app.Application
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
-import androidx.test.core.app.ApplicationProvider
 import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.devices.Device
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.FakeEmitter
+import br.renan.renanremote.ui.consul
+import br.renan.renanremote.ui.printScreen
+import br.renan.renanremote.ui.real
 import br.renan.renanremote.ui.theme.RenanRemoteTheme
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
+import br.renan.renanremote.ui.turnOffAnimations
+import br.renan.renanremote.ui.withActivity
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -33,14 +32,10 @@ class RemoteScreenshotTest {
     private val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(registerActivity).around(compose)
+    val rules = compose.withActivity()
 
-    /** Ilustrações paradas: o print não depende do instante da animação. */
     @Before
-    fun still() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
-    }
+    fun still() = turnOffAnimations()
 
     private val tv get() = real(DeviceType.TV, "Samsung", "Samsung UN60JU6500", "TV Samsung 75″")
 
@@ -66,10 +61,9 @@ class RemoteScreenshotTest {
         capture(name)
     }
 
-    @OptIn(ExperimentalRoborazziApi::class)
     private fun capture(name: String) {
         compose.waitForIdle()
-        captureScreenRoboImage("build/prints/controle-$name.png")
+        printScreen("controle-$name")
     }
 
     /** A tela inteira, com a folha que estiver aberta por cima. */

@@ -1,8 +1,6 @@
 package br.renan.renanremote.ui.kit
 
 import android.app.Application
-import android.content.ComponentName
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,6 +12,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import br.renan.renanremote.ui.theme.RenanRemoteTheme
 import br.renan.renanremote.ui.theme.animationsEnabled
+import br.renan.renanremote.ui.turnOffAnimations
+import br.renan.renanremote.ui.withActivity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -24,11 +24,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.ExternalResource
-import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,16 +59,8 @@ class RepeatWhileHeldTest {
 class KeyBehaviorTest {
     private val compose = createAndroidComposeRule<ComponentActivity>()
 
-    // Sem o ui-test-manifest, a atividade vazia do teste precisa ser registrada antes da regra do Compose.
-    private val register = object : ExternalResource() {
-        override fun before() {
-            val app = ApplicationProvider.getApplicationContext<Application>()
-            shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        }
-    }
-
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(register).around(compose)
+    val rules = compose.withActivity()
 
     private var count = 0
 
@@ -135,7 +124,7 @@ class KeyBehaviorTest {
     fun animacoesDoSistemaDesligadasParamAsIlustracoes() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         assertTrue(animationsEnabled(app))
-        Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        turnOffAnimations()
         assertFalse(animationsEnabled(app))
     }
 }

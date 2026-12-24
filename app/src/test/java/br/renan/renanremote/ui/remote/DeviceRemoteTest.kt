@@ -5,10 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -23,12 +23,16 @@ import br.renan.renanremote.ir.AcAction
 import br.renan.renanremote.ir.AcMode
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.FakeEmitter
+import br.renan.renanremote.ui.code
+import br.renan.renanremote.ui.consul
+import br.renan.renanremote.ui.device
+import br.renan.renanremote.ui.keys
 import br.renan.renanremote.ui.theme.RenanRemoteTheme
+import br.renan.renanremote.ui.withActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -42,7 +46,7 @@ class DeviceRemoteTest {
     private val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(registerActivity).around(compose)
+    val rules = compose.withActivity()
 
     private val emitter = FakeEmitter()
     private val states = mutableListOf<AcState>()

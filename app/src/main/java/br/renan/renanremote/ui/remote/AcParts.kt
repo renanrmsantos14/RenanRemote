@@ -20,15 +20,19 @@ import br.renan.renanremote.ui.theme.RemoteMotion
 import br.renan.renanremote.ui.theme.RemotePalette
 import br.renan.renanremote.ui.theme.RemoteType
 
-/** Um passo de temperatura: [send] nulo deixa a tecla apagada. */
-internal class Step(val send: (() -> Unit)?)
-
 /**
  * Rodapé do cartão do ar: a temperatura grande (ou um rótulo, quando não há número) e a linha de
- * baixo à esquerda, mais e menos à direita.
+ * baixo à esquerda, mais e menos à direita (com [keys]); [up] ou [down] nulo deixa a tecla apagada.
  */
 @Composable
-internal fun BoxScope.Temperature(temp: Int?, line: String, dimmed: Boolean, up: Step?, down: Step?) {
+internal fun BoxScope.Temperature(
+    temp: Int?,
+    line: String,
+    dimmed: Boolean,
+    up: (() -> Unit)?,
+    down: (() -> Unit)?,
+    keys: Boolean = true,
+) {
     Row(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.Bottom,
@@ -50,7 +54,7 @@ internal fun BoxScope.Temperature(temp: Int?, line: String, dimmed: Boolean, up:
             }
             Text(line, style = RemoteType.Body, color = RemotePalette.TextSecondary)
         }
-        if (up != null && down != null) {
+        if (keys) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 StepKey(up, RemoteIcons.Plus, "Temperatura mais")
                 StepKey(down, RemoteIcons.Minus, "Temperatura menos")
@@ -60,12 +64,12 @@ internal fun BoxScope.Temperature(temp: Int?, line: String, dimmed: Boolean, up:
 }
 
 @Composable
-private fun StepKey(step: Step, icon: ImageVector, description: String) {
+private fun StepKey(send: (() -> Unit)?, icon: ImageVector, description: String) {
     CircleKey(
         icon,
         description,
-        { step.send?.invoke() },
-        enabled = step.send != null,
+        { send?.invoke() },
+        enabled = send != null,
         background = RemotePalette.KeyOnArt,
     )
 }

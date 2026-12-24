@@ -1,5 +1,8 @@
 package br.renan.renanremote.ui.add
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import br.renan.renanremote.catalog.Candidate
 import br.renan.renanremote.catalog.Candidates
 import br.renan.renanremote.catalog.DeviceType
@@ -7,11 +10,12 @@ import br.renan.renanremote.catalog.Key
 import br.renan.renanremote.catalog.Profile
 import br.renan.renanremote.devices.Device
 import br.renan.renanremote.devices.Driver
+import br.renan.renanremote.devices.title
 import br.renan.renanremote.ir.AcAction
 import br.renan.renanremote.ir.AcModel
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.IrEmitter
-import java.text.Normalizer
+import br.renan.renanremote.ui.kit.shortLabel
 import java.util.UUID
 
 /** Marca embutida do ar: não vem do catálogo, manda o estado inteiro. */
@@ -22,10 +26,6 @@ private const val MAX_TIEBREAKERS = 3
 private val unknownBrands = setOf("Unknown", "BrandUnknown", "Generic Unknown Brand")
 
 internal fun knownBrand(brand: String): String = if (brand in unknownBrands) "" else brand
-
-/** Sem maiúsculas nem acentos, para a busca e para não repetir cômodo. */
-internal fun fold(text: String): String =
-    Normalizer.normalize(text.trim(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
 
 /** Uma coisa a testar: um código do catálogo ou um modelo do Consul. */
 internal sealed interface Trial {
@@ -88,13 +88,8 @@ internal class AddDeviceState(
     private val history = ArrayList<Step>()
     private var saved = false
 
-    var onChange: (Step) -> Unit = {}
-
-    var step: Step = Step.PickType
-        private set(value) {
-            field = value
-            onChange(value)
-        }
+    var step by mutableStateOf<Step>(Step.PickType)
+        private set
 
     private fun advance(next: Step) {
         history += step
@@ -172,7 +167,7 @@ internal class AddDeviceState(
         if (!current.sent) return
         when (val trial = current.trial) {
             is Trial.Consul -> advance(
-                name(current.type, CONSUL, "Modelo ${trial.model.name}", Driver.Consul(trial.state)),
+                name(current.type, CONSUL, trial.model.title, Driver.Consul(trial.state)),
             )
             is Trial.Catalog -> afterAnswer(current, trial.candidate.profiles)
         }

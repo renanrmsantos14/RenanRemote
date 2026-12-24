@@ -1,6 +1,5 @@
 package br.renan.renanremote.ui
 
-import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -11,8 +10,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
-import androidx.test.core.app.ApplicationProvider
-import br.renan.renanremote.catalog.CatalogAssets
 import br.renan.renanremote.devices.Device
 import br.renan.renanremote.devices.DeviceStore
 import br.renan.renanremote.devices.Driver
@@ -36,15 +33,14 @@ class AppTest {
     private val folder = TemporaryFolder()
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(registerActivity).around(folder).around(compose)
+    val rules: RuleChain = RuleChain.outerRule(folder).around(compose.withActivity())
 
     private val emitter = FakeEmitter()
 
     private fun start(vararg devices: Device): DeviceStore {
         val store = DeviceStore(File(folder.root, "devices.json"))
         store.replaceAll(devices.toList())
-        val assets = ApplicationProvider.getApplicationContext<Context>().assets
-        compose.setContent { RenanRemoteApp(store, CatalogAssets(assets::open), emitter, null, {}) }
+        compose.setContent { RenanRemoteApp(store, assetCatalog(), emitter, null, {}) }
         return store
     }
 

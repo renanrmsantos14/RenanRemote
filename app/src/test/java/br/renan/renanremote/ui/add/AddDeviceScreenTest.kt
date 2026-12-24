@@ -1,18 +1,25 @@
 package br.renan.renanremote.ui.add
 
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import br.renan.renanremote.catalog.CatalogAssets
 import br.renan.renanremote.devices.Device
 import br.renan.renanremote.ir.FakeEmitter
+import br.renan.renanremote.ui.assetCatalog
+import br.renan.renanremote.ui.openAsset
+import br.renan.renanremote.ui.turnOffAnimations
+import br.renan.renanremote.ui.withActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,17 +31,19 @@ import java.io.IOException
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w393dp-h873dp-xxhdpi")
 class AddDeviceScreenTest {
-    private val host = ComposeHost()
-    private val compose get() = host.compose
+    private val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
-    val rules = host.rules
+    val rules = compose.withActivity()
+
+    @Before
+    fun still() = turnOffAnimations()
 
     private val emitter = FakeEmitter()
     private var done: Device? = null
     private var cancelled = false
 
-    private fun open(catalog: CatalogAssets = host.catalog) = compose.setContent {
+    private fun open(catalog: CatalogAssets = assetCatalog()) = compose.setContent {
         AddDevice(catalog, emitter, listOf("Sala"), onDone = { done = it }, onCancel = { cancelled = true })
     }
 
@@ -94,7 +103,7 @@ class AddDeviceScreenTest {
     @Test
     fun falhaAoLerMostraTentarDeNovoEVoltaALer() {
         var fail = true
-        open(CatalogAssets { path -> if (fail) throw IOException() else host.open(path) })
+        open(CatalogAssets { path -> if (fail) throw IOException() else openAsset(path) })
         click("TV")
         waitFor("Não deu para ler as marcas")
         fail = false

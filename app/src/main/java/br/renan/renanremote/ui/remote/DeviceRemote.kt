@@ -19,6 +19,7 @@ import br.renan.renanremote.devices.Device
 import br.renan.renanremote.devices.Driver
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.IrEmitter
+import br.renan.renanremote.ui.joinDots
 import br.renan.renanremote.ui.kit.DeviceHeader
 import br.renan.renanremote.ui.theme.RemotePalette
 
@@ -67,7 +68,7 @@ private fun DeviceControl(
         DeviceHeader(
             type = device.type,
             name = device.name,
-            subtitle = listOf(device.room, device.brand).filter { it.isNotBlank() }.joinToString(" · "),
+            subtitle = joinDots(device.room, device.brand),
             command = status.command,
             sendStamp = status.stamp,
             hasEmitter = emitter.available,

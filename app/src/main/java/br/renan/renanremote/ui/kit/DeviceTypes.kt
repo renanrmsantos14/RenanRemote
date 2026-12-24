@@ -14,6 +14,14 @@ val DeviceType.label: String
         DeviceType.AC -> "Ar-condicionado"
     }
 
+/** Nome curto, para as etapas do assistente, a sugestão de nome e a barra de troca. */
+val DeviceType.shortLabel: String
+    get() = when (this) {
+        DeviceType.SET_TOP_BOX -> "Decodificador"
+        DeviceType.AC -> "Ar"
+        else -> label
+    }
+
 val DeviceType.icon: ImageVector
     get() = when (this) {
         DeviceType.TV -> RemoteIcons.Tv

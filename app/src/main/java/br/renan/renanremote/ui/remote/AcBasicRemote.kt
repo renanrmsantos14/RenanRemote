@@ -1,5 +1,6 @@
 package br.renan.renanremote.ui.remote
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -10,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.catalog.Key
+import br.renan.renanremote.ui.SectionLabel
 import br.renan.renanremote.ui.kit.ChoiceChip
 import br.renan.renanremote.ui.kit.RemoteIcons
 import kotlin.math.abs
@@ -22,7 +24,13 @@ private val coolStates = degrees("COOL_")
 private val heatStates = degrees("HEAT_")
 private const val START_TEMP = 23
 
-private enum class BasicMode(val text: String) { Cool("Frio"), Heat("Calor"), Dry("Seco"), Fan("Ventilar"), Auto("Auto") }
+private enum class BasicMode(val text: String, val key: Key) {
+    Cool("Frio", Key.COOL),
+    Heat("Calor", Key.HEAT),
+    Dry("Seco", Key.DRY),
+    Fan("Ventilar", Key.FAN),
+    Auto("Auto", Key.AUTO),
+}
 
 /**
  * Ar de outra marca: só o que a base gravou. Os estados ("frio 23") vivem na tela; o app não sabe
@@ -44,8 +52,8 @@ internal fun AcBasicRemote(pad: Pad, open: (Panel) -> Unit, modifier: Modifier =
         sentTemp = true
         pad.press(from.getValue(degree))
     }
-    fun step(degree: Int?) = Step(degree?.let { { sendState(states, it) } })
-    fun keyStep(key: Key) = Step(if (pad.has(key)) ({ pad.press(key) }) else null)
+    fun step(degree: Int?): (() -> Unit)? = degree?.let { { sendState(states, it) } }
+    fun keyStep(key: Key): (() -> Unit)? = if (pad.has(key)) ({ pad.press(key) }) else null
 
     /** A tecla de cada modo: com temperaturas gravadas, frio e calor mandam a da tela. */
     fun pick(choice: BasicMode) {
@@ -83,12 +91,12 @@ internal fun AcBasicRemote(pad: Pad, open: (Panel) -> Unit, modifier: Modifier =
                 pad.has(Key.TEMP_UP) || pad.has(Key.TEMP_DOWN) -> Temperature(
                     null, "Controle básico · temperatura", false, keyStep(Key.TEMP_UP), keyStep(Key.TEMP_DOWN),
                 )
-                else -> Temperature(null, "Controle básico", false, null, null)
+                else -> Temperature(null, "Controle básico", false, null, null, keys = false)
             }
         }
         if (power.off != null) PowerControl(pad, power)
         if (modes.isNotEmpty()) {
-            SectionLabel("Modo")
+            SectionLabel("Modo", Modifier.fillMaxWidth())
             KeyRow {
                 modes.forEach {
                     ChoiceChip(it.text, selected = it == mode, onClick = { pick(it) }, modifier = Modifier.weight(1f))
@@ -108,12 +116,3 @@ internal fun AcBasicRemote(pad: Pad, open: (Panel) -> Unit, modifier: Modifier =
 
 /** A temperatura gravada mais perto de [temp]. */
 private fun Map<Int, Key>.nearest(temp: Int): Int? = keys.minByOrNull { abs(it - temp) }
-
-private val BasicMode.key: Key
-    get() = when (this) {
-        BasicMode.Cool -> Key.COOL
-        BasicMode.Heat -> Key.HEAT
-        BasicMode.Dry -> Key.DRY
-        BasicMode.Fan -> Key.FAN
-        BasicMode.Auto -> Key.AUTO
-    }

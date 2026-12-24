@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.catalog.Key
+import br.renan.renanremote.ui.SectionLabel
 import br.renan.renanremote.ui.kit.KeyTone
 import br.renan.renanremote.ui.kit.RemoteIcons
 import br.renan.renanremote.ui.kit.RemoteKey
@@ -55,7 +57,7 @@ internal fun SoundRemote(pad: Pad, open: (Panel) -> Unit, modifier: Modifier = M
             if (sources.isEmpty()) {
                 KeyRow { MoreKey(more, open, Modifier.weight(1f)) }
             } else {
-                SectionLabel("Entradas")
+                SectionLabel("Entradas", Modifier.fillMaxWidth())
                 // Nulo é a casa de "mais teclas".
                 (sources + null).chunked(PER_ROW).forEach { row ->
                     KeyRow {

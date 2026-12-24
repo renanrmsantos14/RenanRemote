@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.catalog.Key
+import br.renan.renanremote.ui.SectionLabel
 import br.renan.renanremote.ui.kit.RemoteIcons
 import br.renan.renanremote.ui.kit.RemoteKey
 import br.renan.renanremote.ui.theme.RemoteSizes
@@ -77,7 +78,7 @@ internal fun LightRemote(pad: Pad, open: (Panel) -> Unit, modifier: Modifier = M
             PadRocker(pad, "Brilho", Key.BRIGHT_DOWN, Key.BRIGHT_UP, Modifier.weight(1f), repeat = true)
         }
         if (colors.isNotEmpty()) {
-            SectionLabel("Cores")
+            SectionLabel("Cores", Modifier.fillMaxWidth())
             colors.chunked(PER_ROW).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     row.forEach { Swatch(pad, it) }

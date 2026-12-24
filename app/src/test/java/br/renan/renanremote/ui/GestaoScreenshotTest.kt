@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import br.renan.renanremote.catalog.DeviceType
@@ -23,12 +22,8 @@ import br.renan.renanremote.ui.home.HomeScreen
 import br.renan.renanremote.ui.theme.RemotePalette
 import br.renan.renanremote.ui.theme.RenanRemoteTheme
 import br.renan.renanremote.update.UpdateUi
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureRoboImage
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -43,15 +38,13 @@ class GestaoScreenshotTest {
     private val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(registerActivity).around(compose)
+    val rules = compose.withActivity()
 
     private fun screen(content: @Composable () -> Unit) {
         compose.setContent {
             RenanRemoteTheme { Box(Modifier.fillMaxSize().background(RemotePalette.Background)) { content() } }
         }
     }
-
-    private fun print(name: String) = compose.onRoot().captureRoboImage("build/prints/$name.png")
 
     private fun home(
         name: String,
@@ -66,7 +59,7 @@ class GestaoScreenshotTest {
                 {}, {}, {}, {}, {}, { _, _ -> },
             )
         }
-        print(name)
+        compose.printRoot(name)
     }
 
     @Test
@@ -120,21 +113,20 @@ class GestaoScreenshotTest {
     @Test
     fun editar() {
         edit()
-        print("editar")
+        compose.printRoot("editar")
     }
 
-    @OptIn(ExperimentalRoborazziApi::class)
     @Test
     fun editarExcluir() {
         edit()
         compose.onNodeWithText("Excluir aparelho").performScrollTo().performClick()
         compose.onNode(isDialog()).assertExists()
-        captureScreenRoboImage("build/prints/editar-excluir.png")
+        printScreen("editar-excluir")
     }
 
     @Test
     fun sobre() {
         screen { AboutScreen(null, {}, {}) }
-        print("sobre")
+        compose.printRoot("sobre")
     }
 }

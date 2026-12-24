@@ -30,9 +30,9 @@ import br.renan.renanremote.update.UpdateUi
 
 /** Aviso de versão nova: baixar, acompanhar o download ou tentar de novo. */
 @Composable
-fun UpdateBanner(update: UpdateUi, onInstall: () -> Unit, modifier: Modifier = Modifier) {
+fun UpdateBanner(update: UpdateUi, onInstall: () -> Unit) {
     Column(
-        modifier
+        Modifier
             .fillMaxWidth()
             .background(RemotePalette.Card, RemoteShapes.Card)
             .border(1.dp, RemotePalette.Border, RemoteShapes.Card)

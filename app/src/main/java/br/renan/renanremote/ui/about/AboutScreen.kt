@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import br.renan.renanremote.BuildConfig
+import br.renan.renanremote.ui.SectionLabel
 import br.renan.renanremote.ui.TopBar
 import br.renan.renanremote.ui.home.UpdateBanner
 import br.renan.renanremote.ui.theme.RemotePalette
@@ -40,17 +41,17 @@ private const val SOURCE_CODE = "github.com/renanrmsantos14/RenanRemote"
 
 /** Versão, atualização e créditos. Tudo vem de dentro do app: funciona sem internet. */
 @Composable
-fun AboutScreen(update: UpdateUi?, onInstallUpdate: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun AboutScreen(update: UpdateUi?, onInstallUpdate: () -> Unit, onBack: () -> Unit) {
     var license by rememberSaveable { mutableStateOf(false) }
     val assets = LocalContext.current.assets
     if (license) {
-        License(assets, onBack = { license = false }, modifier)
+        License(assets, onBack = { license = false })
         return
     }
     val catalog = remember(assets) { CatalogInfo.read(assets.text("catalogo/indice.txt")) }
     val uri = LocalUriHandler.current
 
-    Page(modifier) {
+    Page {
         TopBar("Sobre", onBack)
         Block("RenanRemote") {
             Text("v${BuildConfig.VERSION_NAME} · ${BuildConfig.BUILD_TIME}", style = RemoteType.MonoKey)
@@ -87,10 +88,10 @@ internal class CatalogInfo(val commit: String, val controls: Int) {
 }
 
 @Composable
-private fun License(assets: AssetManager, onBack: () -> Unit, modifier: Modifier) {
+private fun License(assets: AssetManager, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val text = remember(assets) { assets.text("licencas/geist-ofl.txt") }
-    Page(modifier) {
+    Page {
         TopBar("Licença da Geist", onBack)
         Text(text, style = RemoteType.Secondary, color = RemotePalette.TextKey)
     }
@@ -99,9 +100,9 @@ private fun License(assets: AssetManager, onBack: () -> Unit, modifier: Modifier
 private fun AssetManager.text(path: String): String = open(path).use { it.readBytes().decodeToString() }
 
 @Composable
-private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun Page(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         content = content,
     )
@@ -119,7 +120,7 @@ private fun Block(title: String, onClick: (() -> Unit)? = null, content: @Compos
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(title.uppercase(), style = RemoteType.MonoLabel, color = RemotePalette.TextSecondary)
+        SectionLabel(title)
         content()
     }
 }

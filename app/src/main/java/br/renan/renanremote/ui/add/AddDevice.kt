@@ -28,10 +28,10 @@ import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.catalog.Profile
 import br.renan.renanremote.devices.Device
 import br.renan.renanremote.ir.IrEmitter
-import br.renan.renanremote.ui.kit.CircleKey
-import br.renan.renanremote.ui.kit.RemoteIcons
+import br.renan.renanremote.ui.TopBar
 import br.renan.renanremote.ui.kit.StepChip
 import br.renan.renanremote.ui.kit.StepState
+import br.renan.renanremote.ui.kit.shortLabel
 import br.renan.renanremote.ui.theme.RemotePalette
 import br.renan.renanremote.ui.theme.RenanRemoteTheme
 import kotlinx.coroutines.CancellationException
@@ -67,12 +67,10 @@ internal fun AddDeviceScreen(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var step by remember(state) {
-        mutableStateOf(state.step).also { shown -> state.onChange = { shown.value = it } }
-    }
-    val type = when (val current = step) {
-        is Step.PickBrand -> current.type
-        is Step.NoneFound -> current.type
+    val step = state.step
+    val type = when (step) {
+        is Step.PickBrand -> step.type
+        is Step.NoneFound -> step.type
         else -> null
     }
     var attempt by remember { mutableIntStateOf(0) }
@@ -102,27 +100,27 @@ internal fun AddDeviceScreen(
                 .padding(top = 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            TopBar(step, goBack)
+            Steps(step, goBack)
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (val shown = step) {
+                when (step) {
                     Step.PickType -> TypeStep(state::pickType)
                     is Step.PickBrand -> BrandStep(
-                        step = shown,
+                        step = step,
                         loaded = current,
                         onSearch = state::search,
                         onBrand = { brand -> state.pickBrand(brand, current?.profiles.orEmpty()) },
                         onSearchAll = { current?.profiles?.let(state::searchAll) },
                         onRetry = { attempt++ },
                     )
-                    is Step.Test -> TestStep(shown, hasEmitter, state::press, state::no, state::yes, state::previous)
+                    is Step.Test -> TestStep(step, hasEmitter, state::press, state::no, state::yes, state::previous)
                     is Step.NoneFound -> NoneFoundStep(
-                        step = shown,
+                        step = step,
                         onRetry = state::retry,
                         onSearchAll = current?.profiles?.let { profiles -> { state.searchAll(profiles) } },
                         onCancel = onCancel,
                     )
                     is Step.Name -> NameStep(
-                        step = shown,
+                        step = step,
                         rooms = rooms,
                         onName = state::rename,
                         onRoom = state::room,
@@ -134,17 +132,13 @@ internal fun AddDeviceScreen(
     }
 }
 
+/** Voltar e as etapas já feitas. */
 @Composable
-private fun TopBar(step: Step, onBack: () -> Unit) {
+private fun Steps(step: Step, onBack: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Sem largura para três etapas, o tipo sai depois da marca escolhida: a ilustração já o mostra.
         val compact = maxWidth / LocalDensity.current.fontScale < 330.dp
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            CircleKey(RemoteIcons.Left, "Voltar", onBack, diameter = 48.dp)
+        TopBar(onBack, gap = 8.dp) {
             Row(
                 Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,

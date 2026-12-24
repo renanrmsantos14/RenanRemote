@@ -33,7 +33,7 @@ import br.renan.renanremote.devices.Device
 import br.renan.renanremote.ui.kit.RemoteIcons
 import br.renan.renanremote.ui.kit.RemoteKey
 import br.renan.renanremote.ui.kit.icon
-import br.renan.renanremote.ui.kit.label
+import br.renan.renanremote.ui.kit.shortLabel
 import br.renan.renanremote.ui.theme.RemotePalette
 import br.renan.renanremote.ui.theme.RemoteShapes
 import br.renan.renanremote.ui.theme.RemoteSizes
@@ -119,7 +119,6 @@ private fun SwitcherItem(device: Device, selected: Boolean, onClick: () -> Unit)
 private val Device.shortName: String
     get() = when {
         name.length <= SHORT_NAME -> name
-        type == DeviceType.AC -> "Ar"
         type == DeviceType.SET_TOP_BOX -> "Streaming"
-        else -> type.label
+        else -> type.shortLabel
     }

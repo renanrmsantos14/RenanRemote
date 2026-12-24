@@ -3,7 +3,6 @@ package br.renan.renanremote.devices
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
-import br.renan.renanremote.catalog.CatalogAssets
 import br.renan.renanremote.catalog.Key
 import br.renan.renanremote.ir.AcFan
 import br.renan.renanremote.ir.AcMode
@@ -11,6 +10,7 @@ import br.renan.renanremote.ir.AcModel
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.IrCode
 import br.renan.renanremote.ir.IrProtocol
+import br.renan.renanremote.ui.assetCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,7 +29,7 @@ class MigrationTest {
     val folder = TemporaryFolder()
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val catalog = CatalogAssets(context.assets::open)
+    private val catalog = assetCatalog()
     private val prefs: SharedPreferences get() = context.getSharedPreferences("remote", Context.MODE_PRIVATE)
     private val store by lazy { DeviceStore(File(folder.root, "devices.json")) }
 

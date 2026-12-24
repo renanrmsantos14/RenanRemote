@@ -1,12 +1,18 @@
 package br.renan.renanremote.ui.add
 
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import br.renan.renanremote.catalog.Candidates
 import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.ir.FakeEmitter
-import com.github.takahirom.roborazzi.captureRoboImage
+import br.renan.renanremote.ui.assetCatalog
+import br.renan.renanremote.ui.printRoot
+import br.renan.renanremote.ui.profiles
+import br.renan.renanremote.ui.turnOffAnimations
+import br.renan.renanremote.ui.withActivity
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,12 +27,15 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w393dp-h873dp-xxhdpi")
 class AddDeviceScreenshotTest {
-    private val host = ComposeHost()
+    private val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
-    val rules = host.rules
+    val rules = compose.withActivity()
 
-    private val tvs by lazy { realCatalog(DeviceType.TV) }
+    @Before
+    fun still() = turnOffAnimations()
+
+    private val tvs by lazy { profiles(DeviceType.TV) }
 
     private fun shot(
         name: String,
@@ -36,11 +45,11 @@ class AddDeviceScreenshotTest {
         prepare: AddDeviceState.() -> Unit = {},
     ) {
         val state = AddDeviceState(FakeEmitter(hasEmitter)).apply(prepare)
-        host.compose.setContent {
-            AddDeviceScreen(state, host.catalog, hasEmitter, rooms, onDone = {}, onCancel = {})
+        compose.setContent {
+            AddDeviceScreen(state, assetCatalog(), hasEmitter, rooms, onDone = {}, onCancel = {})
         }
-        if (waitFor != null) host.compose.waitUntilAtLeastOneExists(hasText(waitFor), 10_000)
-        host.compose.onRoot().captureRoboImage("build/prints/adicionar-$name.png")
+        if (waitFor != null) compose.waitUntilAtLeastOneExists(hasText(waitFor), 10_000)
+        compose.printRoot("adicionar-$name")
     }
 
     private fun AddDeviceState.brand(query: String = "") {
@@ -163,7 +172,7 @@ class AddDeviceScreenshotTest {
     @Test
     fun marcaNomeComprido() = shot("teste-marca-comprida") {
         pickType(DeviceType.FAN)
-        pickBrand("Better Homes and Gardens", realCatalog(DeviceType.FAN))
+        pickBrand("Better Homes and Gardens", profiles(DeviceType.FAN))
         press()
     }
 }

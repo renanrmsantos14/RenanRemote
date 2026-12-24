@@ -53,7 +53,7 @@ private fun consulAc(prefs: SharedPreferences): Device {
         room = "",
         type = DeviceType.AC,
         brand = "Consul",
-        model = "Modelo ${state.model.name}",
+        model = state.model.title,
         driver = Driver.Consul(state),
     )
 }

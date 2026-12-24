@@ -3,6 +3,7 @@ package br.renan.renanremote.ui.remote
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -151,10 +152,14 @@ internal fun PowerControl(
 
 private val PairKeyWidth = 88.dp
 
-/** Primeira linha de TV, som e projetor: entrada, liga/desliga e mudo. */
+/** Primeira linha de TV, som e projetor: entrada, liga/desliga no meio e mudo. */
 @Composable
 internal fun TopKeys(pad: Pad, power: Power) {
-    TopRow {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         PadCircle(pad, Key.INPUT, RemoteIcons.Source, "Entrada")
         PowerControl(pad, power)
         PadCircle(pad, Key.MUTE, RemoteIcons.Mute, "Mudo")
@@ -173,7 +178,7 @@ internal fun BoxScope.ArtPower(
     if (power.off != null) return
     PowerControl(
         pad, power, Modifier.align(alignment).padding(16.dp),
-        diameter = 60.dp, background = RemotePalette.KeyOnArt, onLabel = onLabel, offLabel = offLabel,
+        diameter = RemoteSizes.RoundKey, background = RemotePalette.KeyOnArt, onLabel = onLabel, offLabel = offLabel,
     )
 }
 

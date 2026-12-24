@@ -3,6 +3,7 @@ package br.renan.renanremote.devices
 import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.catalog.Key
 import br.renan.renanremote.catalog.ProfileKey
+import br.renan.renanremote.ir.AcModel
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.IrCode
 
@@ -26,3 +27,6 @@ sealed interface Driver {
     /** Ar Consul: cada toque manda o estado inteiro (modelo, ligado, temperatura, modo e ventilação). */
     data class Consul(val state: AcState) : Driver
 }
+
+/** O "modelo" mostrado num ar Consul. */
+internal val AcModel.title: String get() = "Modelo $name"

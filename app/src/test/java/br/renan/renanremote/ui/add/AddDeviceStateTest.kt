@@ -8,6 +8,7 @@ import br.renan.renanremote.ir.AcModel
 import br.renan.renanremote.ir.FakeEmitter
 import br.renan.renanremote.ir.IrCode
 import br.renan.renanremote.ir.IrProtocol
+import br.renan.renanremote.ui.profiles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -18,7 +19,7 @@ import org.junit.Test
 class AddDeviceStateTest {
     private val emitter = FakeEmitter()
     private val state = AddDeviceState(emitter) { "id" }
-    private val tvs by lazy { realCatalog(DeviceType.TV) }
+    private val tvs by lazy { profiles(DeviceType.TV) }
     private val samsungPower = IrCode.Parsed(IrProtocol.SAMSUNG32, 7, 2)
 
     private val test get() = state.step as Step.Test

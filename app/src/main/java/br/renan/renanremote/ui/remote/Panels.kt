@@ -85,23 +85,23 @@ internal fun PanelSheet(panel: Panel, pad: Pad, command: String?, onClose: () ->
 @Composable
 private fun Numbers(pad: Pad) {
     digits.chunked(3).forEach { row ->
-        KeyRow { row.forEach { PadLabel(pad, it, it.label.orEmpty(), Modifier.weight(1f), true, KeyTone.Raised) } }
+        KeyRow { row.forEach { NumberKey(pad, it, Modifier.weight(1f)) } }
     }
     KeyRow {
-        Extra(pad, Key.DASH, Modifier.weight(1f))
-        PadLabel(pad, Key.DIGIT_0, "0", Modifier.weight(1f), true, KeyTone.Raised)
-        Extra(pad, Key.DIGIT_10, Modifier.weight(1f))
+        // As teclas do lado do zero só existem em alguns controles.
+        for (key in listOf(Key.DASH, Key.DIGIT_0, Key.DIGIT_10)) {
+            if (key == Key.DIGIT_0 || pad.has(key)) {
+                NumberKey(pad, key, Modifier.weight(1f))
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+        }
     }
 }
 
-/** Tecla do lado do zero: só existe em alguns controles. */
 @Composable
-private fun Extra(pad: Pad, key: Key, modifier: Modifier) {
-    if (pad.has(key)) {
-        PadLabel(pad, key, key.label.orEmpty(), modifier, true, KeyTone.Raised)
-    } else {
-        Spacer(modifier)
-    }
+private fun NumberKey(pad: Pad, key: Key, modifier: Modifier) {
+    PadLabel(pad, key, key.label.orEmpty(), modifier, mono = true, tone = KeyTone.Raised)
 }
 
 /** Grade com o resto do controle. Nenhuma repete: a lista rola. */

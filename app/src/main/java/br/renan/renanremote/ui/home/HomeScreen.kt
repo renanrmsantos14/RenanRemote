@@ -48,6 +48,7 @@ import br.renan.renanremote.ir.AcAction
 import br.renan.renanremote.ir.AcMode
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.IrEmitter
+import br.renan.renanremote.ui.joinDots
 import br.renan.renanremote.ui.kit.AddDeviceCard
 import br.renan.renanremote.ui.kit.CircleKey
 import br.renan.renanremote.ui.kit.DeviceArt
@@ -56,6 +57,7 @@ import br.renan.renanremote.ui.kit.KeyTone
 import br.renan.renanremote.ui.kit.LabelKey
 import br.renan.renanremote.ui.kit.NoEmitterNotice
 import br.renan.renanremote.ui.kit.RemoteIcons
+import br.renan.renanremote.ui.remote.label
 import br.renan.renanremote.ui.rooms
 import br.renan.renanremote.ui.theme.RemotePalette
 import br.renan.renanremote.ui.theme.RemoteShapes
@@ -78,7 +80,6 @@ fun HomeScreen(
     onAdd: () -> Unit,
     onAbout: () -> Unit,
     onConsulState: (Device, AcState) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val rooms = rooms(devices)
     // Cômodo que deixou de existir volta a mostrar todos.
@@ -97,7 +98,7 @@ fun HomeScreen(
         )
     }
 
-    Column(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -211,11 +212,15 @@ private fun HomeCard(
     // Infravermelho é mão única: só o ar Consul tem estado conhecido; o resto é desenhado ligado.
     val ac = (device.driver as? Driver.Consul)?.state
     val on = ac?.power ?: true
-    val detail = if (ac == null) device.brand else if (ac.power) ac.mode.label else "Desligado"
+    val detail = when {
+        ac == null -> device.brand
+        ac.power -> if (ac.mode == AcMode.AUTO) "Automático" else ac.mode.label
+        else -> "Desligado"
+    }
     DeviceCard(
         type = device.type,
         name = device.name,
-        room = listOf(device.room, detail).filter { it.isNotBlank() }.joinToString(" · "),
+        room = joinDots(device.room, detail),
         onClick = onOpen,
         modifier = modifier.onLongPress("Editar", onEdit),
         featured = featured,
@@ -230,22 +235,11 @@ private fun HomeCard(
 private fun powerAction(device: Device, emitter: IrEmitter, onConsulState: (AcState) -> Unit): (() -> Unit)? =
     when (val driver = device.driver) {
         is Driver.Keys -> driver.code(Key.POWER)?.let { code -> { emitter.press(code) } }
-        is Driver.Consul -> {
-            {
-                val next = driver.state.copy(power = !driver.state.power)
-                // Sem envio, o ar não mudou: o estado fica como estava.
-                if (emitter.send(next, AcAction.POWER)) onConsulState(next)
-            }
+        is Driver.Consul -> fun() {
+            val next = driver.state.copy(power = !driver.state.power)
+            // Sem envio, o ar não mudou: o estado fica como estava.
+            if (emitter.send(next, AcAction.POWER)) onConsulState(next)
         }
-    }
-
-private val AcMode.label: String
-    get() = when (this) {
-        AcMode.COOL -> "Frio"
-        AcMode.HEAT -> "Calor"
-        AcMode.FAN -> "Ventilar"
-        AcMode.DRY -> "Seco"
-        AcMode.AUTO -> "Automático"
     }
 
 @Composable

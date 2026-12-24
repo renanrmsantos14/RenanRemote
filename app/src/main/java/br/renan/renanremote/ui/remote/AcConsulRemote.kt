@@ -23,6 +23,7 @@ import br.renan.renanremote.ir.AcMode
 import br.renan.renanremote.ir.AcModel
 import br.renan.renanremote.ir.AcState
 import br.renan.renanremote.ir.IrEmitter
+import br.renan.renanremote.ui.SectionLabel
 import br.renan.renanremote.ui.kit.ChoiceChip
 import br.renan.renanremote.ui.kit.KeyTone
 import br.renan.renanremote.ui.kit.PowerKey
@@ -56,10 +57,10 @@ internal fun AcConsulRemote(
     val model = current.model
     val usesTemp = model.usesTemp(current.mode)
     val usesFan = model.usesFan(current.mode)
-    fun step(delta: Int): Step {
+    fun step(delta: Int): (() -> Unit)? {
         val temp = current.temp + delta
-        val allowed = on && usesTemp && temp in model.temps
-        return Step(if (allowed) ({ send(current.copy(temp = temp), AcAction.TEMP) }) else null)
+        if (!on || !usesTemp || temp !in model.temps) return null
+        return { send(current.copy(temp = temp), AcAction.TEMP) }
     }
     val line = when {
         !on -> "Desligado"
@@ -77,7 +78,7 @@ internal fun AcConsulRemote(
             )
             Temperature(current.temp, line, dimmed = !on || !usesTemp, up = step(1), down = step(-1))
         }
-        SectionLabel("Modo")
+        SectionLabel("Modo", Modifier.fillMaxWidth())
         KeyRow {
             model.modes.forEach { mode ->
                 ChoiceChip(
@@ -89,7 +90,7 @@ internal fun AcConsulRemote(
                 )
             }
         }
-        SectionLabel("Ventilação")
+        SectionLabel("Ventilação", Modifier.fillMaxWidth())
         FanRow(model, current, enabled = on && usesFan) { send(current.copy(fan = it), AcAction.FAN) }
     }
 }
@@ -150,7 +151,7 @@ private fun AcState.describe(action: AcAction): String = when (action) {
     AcAction.FAN -> "Ventilação ${fan.label.lowercase()}"
 }
 
-private val AcMode.label: String
+internal val AcMode.label: String
     get() = when (this) {
         AcMode.COOL -> "Frio"
         AcMode.HEAT -> "Calor"

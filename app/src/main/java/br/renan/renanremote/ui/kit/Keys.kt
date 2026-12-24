@@ -212,17 +212,8 @@ fun IconKey(
     tone: KeyTone = KeyTone.Normal,
     enabled: Boolean = true,
     repeat: Boolean = false,
-    onRepeat: () -> Unit = onClick,
 ) {
-    RemoteKey(
-        description,
-        onClick,
-        modifier.height(RemoteSizes.KeyHeight),
-        tone,
-        enabled = enabled,
-        repeat = repeat,
-        onRepeat = onRepeat,
-    ) {
+    RemoteKey(description, onClick, modifier.height(RemoteSizes.KeyHeight), tone, enabled = enabled, repeat = repeat) {
         KeyIcon(icon)
     }
 }
