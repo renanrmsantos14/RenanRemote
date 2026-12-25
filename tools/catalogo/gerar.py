@@ -40,6 +40,22 @@ SMARTIR_SINGLE = (("dry", "Dry"), ("fan_only", "Fan"), ("heat_cool", "Auto"))
 SMARTIR_SINGLE_DEGREE = 23
 BROADLINK_IR = 0x26
 
+# Controle ZH/JT-03 (de fábrica Chigo), o do Komeco Maxime. A base só tem esse sinal gravado em parte
+# (Chigo KRF-51G: frio até 24), então o perfil sai da regra do sinal, com os tempos e os bytes que o
+# controle de verdade mandou nas gravações; só o grau muda.
+ZHJT_PROFILE = ("Komeco", "Controle ZH/JT-03", "gerado/zh-jt-03")
+ZHJT_HEADER = (6100, 7350)
+ZHJT_MARK, ZHJT_ZERO, ZHJT_ONE = 570, 540, 1640
+ZHJT_REMOTE = 0xD5
+# O controle também manda qual botão foi apertado por último: liga/desliga, grau para cima e o que as
+# gravações trazem no seco e no auto.
+ZHJT_POWER_KEY, ZHJT_UP_KEY, ZHJT_MODE_KEY = 0x00, 0x02, 0x05
+# Liga, ventilação e aletas: ligado no automático, ligado na baixa (o seco só tem essa) e desligado.
+ZHJT_ON, ZHJT_ON_LOW, ZHJT_OFF = 0x1A, 0x7A, 0x38
+# Modo nos 3 bits altos do byte, grau menos 16 nos 5 baixos (o 32 é 0x10: não cabe em meio byte).
+ZHJT_AUTO, ZHJT_COOL, ZHJT_DRY, ZHJT_FAN, ZHJT_HEAT = 0x00, 0x20, 0x40, 0x60, 0x80
+ZHJT_DEGREES = range(16, 33)
+
 # Os mesmos rótulos de IrProtocol (core/.../ir/IrCode.kt).
 PROTOCOLS = {
     "NEC", "NECext", "NEC42", "NEC42ext", "Samsung32", "RC5", "RC5X", "RC6",
@@ -238,6 +254,31 @@ def smartir_profiles():
     return profiles
 
 
+def zhjt(button, power, mode, degree):
+    """Um estado do ZH/JT-03: 6 bytes, cada um depois do seu inverso, do bit mais baixo ao mais alto."""
+    durations = list(ZHJT_HEADER)
+    # Os dois primeiros são o temporizador e a luz, o turbo e a trava: tudo desligado.
+    for value in (0, 0, button, power, mode | degree - ZHJT_DEGREES[0], ZHJT_REMOTE):
+        for byte in (value ^ 0xFF, value):
+            for bit in range(8):
+                durations += (ZHJT_MARK, ZHJT_ONE if byte >> bit & 1 else ZHJT_ZERO)
+    return durations + [ZHJT_MARK, ZHJT_HEADER[1], ZHJT_MARK]
+
+
+def zhjt_profile():
+    """O perfil do ZH/JT-03: desligar, frio e calor grau a grau, e seco, ventilar e auto."""
+    states = [("Off", ZHJT_POWER_KEY, ZHJT_OFF, ZHJT_COOL, 23)]
+    states += [(f"{label}_{d}", ZHJT_UP_KEY, ZHJT_ON, mode, d)
+               for label, mode in (("Cool", ZHJT_COOL), ("Heat", ZHJT_HEAT)) for d in ZHJT_DEGREES]
+    # Seco e auto não têm grau: o controle manda sempre 25.
+    states += [("Dry", ZHJT_MODE_KEY, ZHJT_ON_LOW, ZHJT_DRY, 25),
+               ("Fan", ZHJT_UP_KEY, ZHJT_ON, ZHJT_FAN, 23),
+               ("Auto", ZHJT_MODE_KEY, ZHJT_ON, ZHJT_AUTO, 25)]
+    keys = [(label.upper(), label, f"R {DEFAULT_CARRIER} " + ",".join(map(str, zhjt(*state))))
+            for label, *state in states]
+    return (*ZHJT_PROFILE, keys)
+
+
 def clean(text):
     """Sem tabulação nem quebra de linha: são os separadores do formato."""
     return " ".join("".join(c if c.isprintable() else " " for c in text).split())
@@ -329,10 +370,10 @@ def main():
     commit = head or "desconhecido"
 
     names = Names(os.path.join(HERE, "nomes.json"))
-    extras = {"ar": smartir_profiles()}
+    extras = {"ar": smartir_profiles() + [zhjt_profile()]}
     unknown = {key_id for *_, keys in extras["ar"] for key_id, *_ in keys} - known_ids()
     if unknown:
-        sys.exit(f"extras/smartir: ids fora de Key.kt: {sorted(unknown)}")
+        sys.exit(f"perfis fora do Flipper-IRDB: ids fora de Key.kt: {sorted(unknown)}")
     os.makedirs(OUTPUT, exist_ok=True)
     index = [f"commit\t{commit}", "# tipo\tmarcas\tperfis\tteclas"]
     table = [("tipo", "arquivos", "perfis", "marcas", "teclas", "com id", "% com id", "bytes")]

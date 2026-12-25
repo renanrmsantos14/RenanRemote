@@ -87,20 +87,44 @@ class CatalogTest {
         assertEquals("P Samsung32 7 2", power.toText())
     }
 
-    @Test
-    fun `ar komeco tem desligar, frio e calor grau a grau e os tres modos sem grau`() {
-        val komeco = catalog.getValue(DeviceType.AC).single { it.brand == "Komeco" }
-        val ids = komeco.keys.map { it.key?.name }
+    private fun komeco(source: String) = catalog.getValue(DeviceType.AC).single { it.brand == "Komeco" && it.source == source }
 
-        val degrees = (17..30).flatMap { listOf("COOL_$it", "HEAT_$it") }
-        assertEquals((listOf("OFF", "DRY", "FAN", "AUTO") + degrees).toSet(), ids.toSet())
+    private fun acKeys(degrees: IntRange) =
+        (listOf("OFF", "DRY", "FAN", "AUTO") + degrees.flatMap { listOf("COOL_$it", "HEAT_$it") }).toSet()
+
+    @Test
+    fun `ar komeco do controle zh-jt-03 vem primeiro e vai de 16 a 32 no frio e no calor`() {
+        val komeco = catalog.getValue(DeviceType.AC).filter { it.brand == "Komeco" }
+
+        assertEquals(listOf("gerado/zh-jt-03", "smartir/codes/climate/2620.json"), komeco.map { it.source })
+        assertEquals(acKeys(16..32), komeco.first().keys.map { it.key?.name }.toSet())
     }
 
     @Test
-    fun `ar komeco manda o mesmo sinal de um controle gravado por outra base`() {
+    fun `ar komeco do controle zh-jt-03 manda o mesmo sinal da gravacao de um controle chigo`() {
+        // O perfil sai da regra do sinal; a gravação do Chigo KRF-51G (Flipper-IRDB) é o controle de verdade.
+        val komeco = komeco("gerado/zh-jt-03")
+        val recorded = catalog.getValue(DeviceType.AC).single { it.source == "ACs/Chigo/Chigo_KRF-51G_79F.ir" }
+        fun same(ours: Key, theirs: IrCode) = IrMatch.same(IrEncoder.encode(komeco.code(ours)!!), IrEncoder.encode(theirs))
+
+        // Fica de fora só o frio 16: na gravação ele leva "grau para baixo" como último botão.
+        val shared = recorded.keys.filter { it.key != null && it.key != Key.COOL_16 }
+        assertEquals(20, shared.size)
+        for (entry in shared) assertTrue(entry.name, same(entry.key!!, entry.code))
+        assertTrue(same(Key.FAN, recorded.keys.single { it.name == "Fan_23" }.code))
+        assertFalse(same(Key.COOL_23, recorded.code(Key.COOL_24)!!))
+    }
+
+    @Test
+    fun `ar komeco da tabela do smartir tem desligar, frio e calor de 17 a 30 e os tres modos`() {
+        assertEquals(acKeys(17..30), komeco("smartir/codes/climate/2620.json").keys.map { it.key?.name }.toSet())
+    }
+
+    @Test
+    fun `ar komeco da tabela do smartir manda o mesmo sinal de um controle gravado por outra base`() {
         // A tabela do Komeco (SmartIR) e a gravação do Timberk (Flipper-IRDB) são o mesmo protocolo, o do Midea.
         val ac = catalog.getValue(DeviceType.AC)
-        val komeco = ac.single { it.brand == "Komeco" }
+        val komeco = komeco("smartir/codes/climate/2620.json")
         val recorded = ac.single { it.source == "ACs/Timberk/Timberk_RG05D4-BGE.ir" }
 
         for (key in listOf(Key.OFF, Key.COOL_17, Key.COOL_23, Key.HEAT_23, Key.HEAT_30, Key.FAN)) {

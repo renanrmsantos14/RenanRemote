@@ -6,4 +6,4 @@ decodificador	48	75	1761
 projetor	59	132	2393
 ventilador	96	161	983
 luz	121	177	3344
-ar	104	170	1907
+ar	104	171	1945

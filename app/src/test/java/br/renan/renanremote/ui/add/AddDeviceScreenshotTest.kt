@@ -104,6 +104,12 @@ class AddDeviceScreenshotTest {
     }
 
     @Test
+    fun testeKomeco() = shot("teste-komeco") {
+        pickType(DeviceType.AC)
+        pickBrand("Komeco", profiles(DeviceType.AC))
+    }
+
+    @Test
     fun teste() = shot("teste") { third() }
 
     @Test

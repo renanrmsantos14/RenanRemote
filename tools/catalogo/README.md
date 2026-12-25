@@ -23,6 +23,14 @@ Cada tabela vira um perfil de ar com desligar, frio e calor grau a grau, e seco,
 
 Para trazer outra marca: copie o `.json` do mesmo commit para a pasta, rode o gerador e confira no teste do catálogo. Tabela sem ventilação `auto` ou sem os modos acima faz o gerador parar com erro.
 
+## Controle ZH/JT-03 (ar Komeco)
+
+O Komeco Maxime vem com o controle ZH/JT-03, de fábrica Chigo. A base só tem esse sinal gravado em parte (`ACs/Chigo/Chigo_KRF-51G_79F.ir`: frio de 16 a 24, calor de 22 a 30), então o gerador monta o perfil pela regra do sinal, sem arquivo de entrada: 6 bytes, cada um depois do seu inverso (temporizador, luz e turbo, último botão apertado, liga e ventilação, modo e grau, número do controle). Os tempos e os bytes são os das gravações; só o grau muda, de 16 a 32.
+
+O teste do catálogo compara o perfil com a gravação do Chigo KRF-51G: as 20 teclas em comum saem iguais. Os graus que essa gravação não tem (até o 32, que usa um bit a mais) foram conferidos à mão contra a tabela `codes/climate/1581.json` do SmartIR, gravada de um controle Chigo: os 34 estados de frio e calor saem iguais, tirando o byte do último botão no grau 16. O Komeco fica com dois perfis, e o assistente testa primeiro este (a ordem é a do arquivo: marca, depois modelo).
+
+Outro controle da mesma família (número `0xA5` e soma no fim, como o `Chigo CS-21H3A-B155AF`) é outro sinal: não sai desta regra.
+
 ## Formato
 
 Um arquivo UTF-8 por tipo (`tv`, `som`, `decodificador`, `projetor`, `ventilador`, `luz`, `ar`), um registro por linha, campos separados por tabulação:
