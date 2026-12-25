@@ -161,19 +161,38 @@ class AddDeviceStateTest {
         assertEquals(listOf("Ar Consul", "Consul", "Modelo B"), listOf(device.name, device.brand, device.model))
     }
 
-    @Test
-    fun arKomecoTestaDesligarESalvaComFrioECalorPorGrau() {
-        val acs = profiles(DeviceType.AC)
+    private fun komeco() {
         state.pickType(DeviceType.AC)
-        state.pickBrand("Komeco", acs)
-        assertEquals(1, test.trials.size)
+        state.pickBrand("Komeco", profiles(DeviceType.AC))
+    }
+
+    @Test
+    fun arKomecoTestaPrimeiroOControleZhJt03ESalvaDe16A32() {
+        komeco()
+        assertEquals(2, test.trials.size)
         assertEquals("o perfil não tem ligar: o teste é desligar, com o ar ligado", Key.OFF, test.trial.key)
         pressYes()
-        val keys = (state.save()!!.driver as Driver.Keys)
+        val device = state.save()!!
+        assertEquals("Controle ZH/JT-03", device.model)
+        val keys = device.driver as Driver.Keys
         assertEquals(emitter.pressed.single(), keys.code(Key.OFF))
-        for (key in listOf(Key.COOL_17, Key.COOL_30, Key.HEAT_17, Key.HEAT_30, Key.DRY, Key.FAN, Key.AUTO)) {
+        for (key in listOf(Key.COOL_16, Key.COOL_32, Key.HEAT_16, Key.HEAT_32, Key.DRY, Key.FAN, Key.AUTO)) {
             assertNotNull("$key", keys.code(key))
         }
+    }
+
+    @Test
+    fun arKomecoQueNaoObedeceAoPrimeiroCodigoTestaOOutro() {
+        komeco()
+        pressNo()
+        pressYes()
+        val device = state.save()!!
+        assertEquals("SmartIR 2620", device.model)
+        val keys = device.driver as Driver.Keys
+        assertEquals(emitter.pressed.last(), keys.code(Key.OFF))
+        assertNotEquals(emitter.pressed.first(), emitter.pressed.last())
+        assertNotNull(keys.code(Key.COOL_17))
+        assertNull("a tabela desse controle começa em 17", keys.code(Key.COOL_16))
     }
 
     @Test

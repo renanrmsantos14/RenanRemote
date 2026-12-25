@@ -19,7 +19,11 @@ description: Verifica o catálogo de controles do RenanRemote (gerador a partir 
    do commit do README do gerador). Ao acrescentar uma: o teste do catálogo confere as teclas do perfil e, se o
    protocolo já existe gravado em outra marca, compara o sinal com essa gravação (como o Komeco com o Timberk).
    A licença MIT vai junto: `extras/smartir/LICENSE` e a tela Sobre.
-6. O arquivo gerado nunca se edita à mão. Trocar o commit da fonte muda o `COMMIT` do `gerar.py` no mesmo PR.
+6. Perfil montado pela regra do sinal (hoje só o do controle ZH/JT-03, do Komeco): o teste do catálogo compara
+   com uma gravação de controle de verdade (`ACs/Chigo/Chigo_KRF-51G_79F.ir`). Mexeu nos tempos ou nos bytes:
+   as 20 teclas em comum têm de continuar iguais. O `AddDeviceStateTest` confere que o assistente testa esse
+   perfil antes do outro do Komeco.
+7. O arquivo gerado nunca se edita à mão. Trocar o commit da fonte muda o `COMMIT` do `gerar.py` no mesmo PR.
 
 Não verificado na VM: se o código do catálogo comanda o aparelho físico. Isso só o teste do assistente no
 POCO responde.
