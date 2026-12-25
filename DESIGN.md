@@ -52,6 +52,11 @@ Sete tipos (`DeviceType`, do `core`), formas chapadas, cantos redondos, sem cont
 quadrado. `on = false` desenha desligado. No Início, `animate = false` (o padrão do `DeviceCard`): vários
 cartões repintando sem parar gastam bateria.
 
+## Ícone do app
+O direcional com o OK âmbar sobre preto (`ic_launcher_tile`, `ic_launcher_foreground`): disco `#26262B` com
+borda `#3A3A41`, setas `#D6D6DC`, OK `#FFB020`, fundo de `#1B1B1F` a `#060607`. Sem vermelho e sem letra. O
+`ic_launcher_monochrome` é o mesmo desenho em uma cor, para o ícone temático. Print em `kit-icone-do-app.png`.
+
 ## Não fazer
 - Âmbar ou vermelho como enfeite; segundo tom de destaque.
 - Sombra, gradiente ou borda em tecla; fundo cinza-azulado no lugar do preto.
