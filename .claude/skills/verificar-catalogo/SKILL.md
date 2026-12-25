@@ -22,7 +22,9 @@ description: Verifica o catálogo de controles do RenanRemote (gerador a partir 
 6. Perfil montado pela regra do sinal (hoje só o do controle ZH/JT-03, do Komeco): o teste do catálogo compara
    com uma gravação de controle de verdade (`ACs/Chigo/Chigo_KRF-51G_79F.ir`). Mexeu nos tempos ou nos bytes:
    as 20 teclas em comum têm de continuar iguais. O `AddDeviceStateTest` confere que o assistente testa esse
-   perfil antes do outro do Komeco.
+   perfil antes dos outros do Komeco.
+   Marca que vende aparelho de outra fábrica: `ALSO_SOLD_AS` repete o perfil nela e `TESTED_FIRST` fixa quem
+   é testado primeiro. O teste do catálogo confere a ordem dos perfis do Komeco e que a cópia é igual à original.
 7. O arquivo gerado nunca se edita à mão. Trocar o commit da fonte muda o `COMMIT` do `gerar.py` no mesmo PR.
 
 Não verificado na VM: se o código do catálogo comanda o aparelho físico. Isso só o teste do assistente no

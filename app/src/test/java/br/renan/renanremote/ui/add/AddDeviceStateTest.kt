@@ -169,7 +169,7 @@ class AddDeviceStateTest {
     @Test
     fun arKomecoTestaPrimeiroOControleZhJt03ESalvaDe16A32() {
         komeco()
-        assertEquals(2, test.trials.size)
+        assertEquals(3, test.trials.size)
         assertEquals("o perfil não tem ligar: o teste é desligar, com o ar ligado", Key.OFF, test.trial.key)
         pressYes()
         val device = state.save()!!
@@ -182,15 +182,28 @@ class AddDeviceStateTest {
     }
 
     @Test
-    fun arKomecoQueNaoObedeceAoPrimeiroCodigoTestaOOutro() {
+    fun naBuscaAutomaticaOControleRepetidoEmOutraMarcaContaUmaVez() {
+        val acs = profiles(DeviceType.AC)
+        assertEquals("o catálogo repete esse controle em Chigo e Komeco", 2, acs.count { it.model == "Chigo CS-21H3A-B155AF" })
+        state.pickType(DeviceType.AC)
+        state.searchAll(acs)
+        val sources = test.trials.flatMap { (it as Trial.Catalog).candidate.profiles }.map { it.source }
+        assertEquals(sources.distinct(), sources)
+    }
+
+    @Test
+    fun arKomecoQueNaoObedeceAoPrimeiroCodigoTestaOsOutrosDois() {
         komeco()
         pressNo()
+        state.press()
+        assertEquals("Chigo CS-21H3A-B155AF", (test.trial as Trial.Catalog).candidate.profiles.single().model)
+        state.no()
         pressYes()
         val device = state.save()!!
         assertEquals("SmartIR 2620", device.model)
         val keys = device.driver as Driver.Keys
         assertEquals(emitter.pressed.last(), keys.code(Key.OFF))
-        assertNotEquals(emitter.pressed.first(), emitter.pressed.last())
+        assertEquals("três sinais diferentes", 3, emitter.pressed.map { it.toText() }.toSet().size)
         assertNotNull(keys.code(Key.COOL_17))
         assertNull("a tabela desse controle começa em 17", keys.code(Key.COOL_16))
     }

@@ -96,8 +96,17 @@ class CatalogTest {
     fun `ar komeco do controle zh-jt-03 vem primeiro e vai de 16 a 32 no frio e no calor`() {
         val komeco = catalog.getValue(DeviceType.AC).filter { it.brand == "Komeco" }
 
-        assertEquals(listOf("gerado/zh-jt-03", "smartir/codes/climate/2620.json"), komeco.map { it.source })
+        val sources = listOf("gerado/zh-jt-03", "ACs/Chigo/Chigo_CS-21H3A-B155AF.ir", "smartir/codes/climate/2620.json")
+        assertEquals(sources, komeco.map { it.source })
         assertEquals(acKeys(16..32), komeco.first().keys.map { it.key?.name }.toSet())
+    }
+
+    @Test
+    fun `ar komeco tambem traz o outro controle da fabrica chigo, igual ao da marca chigo`() {
+        val source = "ACs/Chigo/Chigo_CS-21H3A-B155AF.ir"
+        val chigo = catalog.getValue(DeviceType.AC).single { it.brand == "Chigo" && it.source == source }
+
+        assertEquals(chigo.copy(brand = "Komeco"), komeco(source))
     }
 
     @Test
