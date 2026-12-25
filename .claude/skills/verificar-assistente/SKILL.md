@@ -11,6 +11,7 @@ description: Verifica o assistente de adicionar aparelho do RenanRemote (tipo, m
      "Sim" pede desempate e o aparelho sai completo; marca de um candidato só vai direto ao nome; busca automática
      percorre todos os códigos; todos "Não" cai em "Nenhum funcionou"; Consul tem 2 candidatos; voltar recua um passo;
      sem emissor nada é enviado nem respondido.
+     Controle que o catálogo repete em outra marca (Komeco e Chigo) conta uma vez só na busca automática.
    - `AddDeviceScreenTest` (tela): caminho feliz inteiro, sair, voltar do sistema, catálogo vazio, falha de leitura e
      toque duplo no "Sim, funcionou" (o "Salvar" nasce no mesmo lugar e só vale meio segundo depois).
 3. Abra os prints `app/build/prints/adicionar-*.png` e compare com a tela "D · Adicionar aparelho" de

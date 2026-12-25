@@ -27,9 +27,13 @@ Para trazer outra marca: copie o `.json` do mesmo commit para a pasta, rode o ge
 
 O Komeco Maxime vem com o controle ZH/JT-03, de fábrica Chigo. A base só tem esse sinal gravado em parte (`ACs/Chigo/Chigo_KRF-51G_79F.ir`: frio de 16 a 24, calor de 22 a 30), então o gerador monta o perfil pela regra do sinal, sem arquivo de entrada: 6 bytes, cada um depois do seu inverso (temporizador, luz e turbo, último botão apertado, liga e ventilação, modo e grau, número do controle). Os tempos e os bytes são os das gravações; só o grau muda, de 16 a 32.
 
-O teste do catálogo compara o perfil com a gravação do Chigo KRF-51G: as 20 teclas em comum saem iguais. Os graus que essa gravação não tem (até o 32, que usa um bit a mais) foram conferidos à mão contra a tabela `codes/climate/1581.json` do SmartIR, gravada de um controle Chigo: os 34 estados de frio e calor saem iguais, tirando o byte do último botão no grau 16. O Komeco fica com dois perfis, e o assistente testa primeiro este (a ordem é a do arquivo: marca, depois modelo).
+O teste do catálogo compara o perfil com a gravação do Chigo KRF-51G: as 20 teclas em comum saem iguais. Os graus que essa gravação não tem (até o 32, que usa um bit a mais) foram conferidos à mão contra a tabela `codes/climate/1581.json` do SmartIR, gravada de um controle Chigo: os 34 estados de frio e calor saem iguais, tirando o byte do último botão no grau 16. Outro controle da mesma família (número `0xA5` e soma no fim, como o `Chigo CS-21H3A-B155AF`) é outro sinal: não sai desta regra.
 
-Outro controle da mesma família (número `0xA5` e soma no fim, como o `Chigo CS-21H3A-B155AF`) é outro sinal: não sai desta regra.
+## A mesma fábrica com outra marca
+
+Quem adiciona um aparelho escolhe a marca escrita nele, não a da fábrica. `ALSO_SOLD_AS`, no gerador, repete um perfil da base em outra marca: o `Chigo CS-21H3A-B155AF` aparece também em Komeco, que assim testa os dois sinais da fábrica Chigo e o do SmartIR.
+
+O assistente testa os códigos de uma marca na ordem do arquivo (marca, depois modelo). `TESTED_FIRST` põe um perfil à frente dos outros da marca: no Komeco, o do ZH/JT-03, que é o controle confirmado num aparelho de verdade.
 
 ## Formato
 

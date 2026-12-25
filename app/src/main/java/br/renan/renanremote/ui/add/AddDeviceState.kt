@@ -125,9 +125,11 @@ internal class AddDeviceState(
 
     /** Busca automática: do passo da marca ou de "Nenhum funcionou". */
     fun searchAll(profiles: List<Profile>) {
+        // O catálogo repete um controle na marca que o vende com outro nome: na ordem do mais comum ele conta uma vez.
+        val trials = trials(profiles.distinctBy { it.source })
         when (val current = step) {
-            is Step.PickBrand -> advance(test(current.type, null, trials(profiles)))
-            is Step.NoneFound -> step = test(current.type, null, trials(profiles))
+            is Step.PickBrand -> advance(test(current.type, null, trials))
+            is Step.NoneFound -> step = test(current.type, null, trials)
             else -> Unit
         }
     }

@@ -56,6 +56,12 @@ ZHJT_ON, ZHJT_ON_LOW, ZHJT_OFF = 0x1A, 0x7A, 0x38
 ZHJT_AUTO, ZHJT_COOL, ZHJT_DRY, ZHJT_FAN, ZHJT_HEAT = 0x00, 0x20, 0x40, 0x60, 0x80
 ZHJT_DEGREES = range(16, 33)
 
+# Aparelho que outra marca vende com o mesmo controle: o perfil aparece também nela, para quem escolhe a
+# marca que está escrita no aparelho. O Komeco Maxime é de fábrica Chigo, que tem dois sinais.
+ALSO_SOLD_AS = {"ACs/Chigo/Chigo_CS-21H3A-B155AF.ir": ("Komeco",)}
+# O assistente testa os códigos de uma marca na ordem do arquivo: estes passam à frente dos outros dela.
+TESTED_FIRST = {ZHJT_PROFILE[2]}
+
 # Os mesmos rótulos de IrProtocol (core/.../ir/IrCode.kt).
 PROTOCOLS = {
     "NEC", "NECext", "NEC42", "NEC42ext", "Samsung32", "RC5", "RC5X", "RC6",
@@ -340,7 +346,7 @@ def merge_brands(profiles):
         spellings[brand.casefold()][brand] += 1
     chosen = {k: min(c, key=lambda b: (-c[b], b)) for k, c in spellings.items()}
     merged = [(chosen[b.casefold()], m, o, k) for b, m, o, k in profiles]
-    merged.sort(key=lambda p: (p[0].casefold(), p[1].casefold(), p[2]))
+    merged.sort(key=lambda p: (p[0].casefold(), p[2] not in TESTED_FIRST, p[1].casefold(), p[2]))
     return merged
 
 
@@ -382,10 +388,12 @@ def main():
 
     for tipo in TYPES:
         profiles, stats, discarded, unnamed = read_type(args.fonte, tipo, names)
-        added = extras.get(tipo, [])
-        added_keys = sum(len(keys) for *_, keys in added)
+        added = extras.get(tipo, []) + [(brand, model, origin, keys) for _, model, origin, keys in profiles
+                                        for brand in ALSO_SOLD_AS.get(origin, ())]
+        added_keys = [key_id for *_, keys in added for key_id, *_ in keys]
         profiles = merge_brands(profiles + added)
-        for field, count in (("arquivos", len(added)), ("teclas", added_keys), ("com id", added_keys)):
+        for field, count in (("arquivos", len(added)), ("teclas", len(added_keys)),
+                             ("com id", sum(map(bool, added_keys)))):
             stats[field] += count
         brands = len({p[0] for p in profiles})
         lines = []

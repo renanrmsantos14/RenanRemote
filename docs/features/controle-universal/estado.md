@@ -6,11 +6,11 @@
 - Nível: 2 (várias telas, catálogo novo, não cabe numa sessão)
 - Etapa: 7 de 7 Entregar e retro
 - Próximo passo: prova no POCO (C7, C8) e do Komeco com o sinal do controle ZH/JT-03 (C17) · com o Renan
-- Branch e PR: claude/kind-cerf-ois421 · [#6](https://github.com/renanrmsantos14/RenanRemote/pull/6) (base e telas, mesclado em 24/12/2026, v0.0.19) · [#7](https://github.com/renanrmsantos14/RenanRemote/pull/7) (Komeco pela tabela do SmartIR, v0.0.21) · Komeco do ZH/JT-03 em PR próprio
+- Branch e PR: claude/kind-cerf-ois421 · [#6](https://github.com/renanrmsantos14/RenanRemote/pull/6) (base e telas, mesclado em 24/12/2026, v0.0.19) · [#7](https://github.com/renanrmsantos14/RenanRemote/pull/7) (Komeco pela tabela do SmartIR, v0.0.21) · [#8](https://github.com/renanrmsantos14/RenanRemote/pull/8) (Komeco do ZH/JT-03, v0.0.23) · terceiro código do Komeco em PR próprio
 - Protótipo: direção D, mescla de A (preto, âmbar, teclas, barra de troca) e B (cartões ilustrados por cômodo, assistente com a pergunta) · `prints/prototipo.png`
 - Go: 24/12/2026 19:11 por Renan (clique no card do Go)
 - PROD: não se aplica (merge na main publica o APK; só com ok do Renan)
-- Atualizado: 25/12/2026 03:10
+- Atualizado: 25/12/2026 03:50
 
 ## Decisões
 | Data | Decisão | Por quê | Quem decidiu |
@@ -42,6 +42,7 @@
 | 24/12/2026 | Nomes de aparelhos e cômodos entram no backup do Android da conta de quem usa | Dado pouco sensível, e o backup traz os aparelhos ao trocar de celular; `allowBackup` já era ligado | Claude |
 | 24/12/2026 | Ar Komeco entra no catálogo pela tabela do SmartIR (MIT), com desligar, frio e calor grau a grau, seco, ventilar e auto | O Flipper-IRDB não tem Komeco, que é o outro ar do Renan (C17). O sinal é o do protocolo do Midea, igual a uma gravação que a base já tinha de outra marca. Velocidade do ventilador fica para a fase 2 | Claude |
 | 25/12/2026 | O Komeco ganha um perfil montado pela regra do sinal do controle ZH/JT-03 (família Chigo), testado antes do perfil do SmartIR | No POCO, o perfil do SmartIR (sinal do Midea) não comandou o Komeco Maxime do Renan: o controle dele é o ZH/JT-03. A base só tem esse sinal gravado até 24 no frio. Lição: marca nova não se publica sem saber o modelo do controle | Claude |
+| 25/12/2026 | A marca do aparelho oferece todos os sinais da fábrica: o Komeco testa o ZH/JT-03, o outro controle Chigo e o do SmartIR, nessa ordem | O Renan não quer adivinhar a marca da fábrica: escolhe a marca escrita no aparelho e o assistente tem de ter as possibilidades. A ordem de teste deixou de depender do nome do modelo | Renan |
 
 ## Tarefas e provas
 | # | Tarefa | Depende de | Cenários (IDs da spec) | Feita |
@@ -66,7 +67,7 @@
 - Quem instalar a versão nova e só abrir depois de outra atualização recebe "TV Samsung" e "Ar Consul" sem nunca ter usado (dá para excluir).
 - Os testes de print gravam a imagem e não comparam com uma referência: corte de texto só é pego por quem abre o print.
 - Publicação: o job `test` na `main` roda bibliotecas de teste de terceiros e pode gravar o cache do Gradle que o job `release` (com a chave de assinatura) reaproveita. Suspeita não confirmada do passo de segurança; a trava seria desligar o cache no `release`. Decisão do Renan, porque mexe na publicação.
-- `AppTest` confere "1.422 controles · commit 677dcea" na tela Sobre: regenerar o catálogo exige atualizar o teste.
+- `AppTest` confere "1.423 controles · commit 677dcea" na tela Sobre: regenerar o catálogo exige atualizar o teste.
 
 ## Retro
 - Três frentes em paralelo, cada uma sem ver o código das outras, repetiram campo de texto, escolha de cômodo, topo e apoio de teste, e deixaram testes presos às telas provisórias. Custou uma rodada de simplificação. Da próxima vez o contrato comum já traz essas peças.
