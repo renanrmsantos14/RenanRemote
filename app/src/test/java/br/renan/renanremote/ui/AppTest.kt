@@ -156,9 +156,12 @@ class AppTest {
     fun sobreAbreALicencaEVolta() {
         start()
         compose.onNodeWithContentDescription("Sobre").performClick()
-        compose.onNodeWithText("1.420 controles · commit 677dcea").assertIsDisplayed()
+        compose.onNodeWithText("1.421 controles · commit 677dcea").assertIsDisplayed()
         compose.onNodeWithText("Licença OFL").performClick()
         compose.onNodeWithText("SIL OPEN FONT LICENSE", substring = true).assertExists()
+        back()
+        compose.onNodeWithText("Licença MIT").performClick()
+        compose.onNodeWithText("Copyright (c) 2019 Vassilis Panos", substring = true).assertExists()
         back()
         compose.onNodeWithText("Licença OFL").assertIsDisplayed()
         back()

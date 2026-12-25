@@ -27,7 +27,7 @@ Uma linha por cenário. O ID nunca muda nem é reaproveitado; cenário que sai v
 | C14 | Sem internet → catálogo e controles funcionam; a tela Sobre credita as bases de códigos | passou (local) | print `sobre` (catálogo lido do app, 1.420 controles); nada nas telas usa rede |
 | C15 | Cada protocolo do catálogo → sinal igual ao de capturas reais, conferido por teste no CI | passou (local) | `:core:test`: 10 dos 14 protocolos contra gravações reais (`core/src/test/resources/capturas`); NEC42, NEC42ext, SIRC15 e SIRC20 não têm gravação na base e foram conferidos só contra os vetores do firmware do Flipper, na VM |
 | C16 | Cada toque → tecla acende e apaga devagar, vibra, luz e nome do comando no topo; sem emissor IR, aviso em vermelho | passou (local) | `KeyBehaviorTest` e `DeviceRemoteTest` (comando no topo, aviso sem emissor). Vibração e brilho só no POCO |
-| C17 | No POCO: adicionar o som e a outra TV ou outro ar do Renan → obedecem (marcas a informar) | pendente | — |
+| C17 | No POCO: adicionar o som e a outra TV ou outro ar do Renan → obedecem (marcas a informar) | pendente | Ar Komeco no catálogo: `CatalogTest` (teclas do perfil e sinal igual a uma gravação independente) e `AddDeviceStateTest`. No POCO: pendente. Som e outra TV: marcas a informar |
 
 Estados: `pendente` · `em andamento` · `passou` · `passou (local)` · `falhou` · `não provado` · `retirado`.
 `passou` só com prova na superfície que ele usa (link do print, vídeo, PR ou saída). Código pronto sem essa prova é `em andamento`.

@@ -15,7 +15,11 @@ description: Verifica o catálogo de controles do RenanRemote (gerador a partir 
 3. Mexeu em `nomes.json`: `--sem-id 20` mostra os nomes mais comuns ainda sem id; id novo entra no enum `Key`.
 4. Mexeu nos candidatos (`Candidates.kt`): na TV Samsung o primeiro código a testar continua
    `P Samsung32 7 2` (o da TV do Renan) e a marca tem no máximo 6 códigos de ligar (`CandidatesTest`).
-5. O arquivo gerado nunca se edita à mão. Trocar o commit da fonte muda o `COMMIT` do `gerar.py` no mesmo PR.
+5. Marca que a base não tem entra por `tools/catalogo/extras/smartir/` (tabela de ar do SmartIR, copiada sem mudança
+   do commit do README do gerador). Ao acrescentar uma: o teste do catálogo confere as teclas do perfil e, se o
+   protocolo já existe gravado em outra marca, compara o sinal com essa gravação (como o Komeco com o Timberk).
+   A licença MIT vai junto: `extras/smartir/LICENSE` e a tela Sobre.
+6. O arquivo gerado nunca se edita à mão. Trocar o commit da fonte muda o `COMMIT` do `gerar.py` no mesmo PR.
 
 Não verificado na VM: se o código do catálogo comanda o aparelho físico. Isso só o teste do assistente no
 POCO responde.

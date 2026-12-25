@@ -12,6 +12,7 @@ import br.renan.renanremote.ui.profiles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -158,6 +159,21 @@ class AddDeviceStateTest {
         assertEquals(AcModel.B, consul.model)
         assertTrue(consul.power)
         assertEquals(listOf("Ar Consul", "Consul", "Modelo B"), listOf(device.name, device.brand, device.model))
+    }
+
+    @Test
+    fun arKomecoTestaDesligarESalvaComFrioECalorPorGrau() {
+        val acs = profiles(DeviceType.AC)
+        state.pickType(DeviceType.AC)
+        state.pickBrand("Komeco", acs)
+        assertEquals(1, test.trials.size)
+        assertEquals("o perfil não tem ligar: o teste é desligar, com o ar ligado", Key.OFF, test.trial.key)
+        pressYes()
+        val keys = (state.save()!!.driver as Driver.Keys)
+        assertEquals(emitter.pressed.single(), keys.code(Key.OFF))
+        for (key in listOf(Key.COOL_17, Key.COOL_30, Key.HEAT_17, Key.HEAT_30, Key.DRY, Key.FAN, Key.AUTO)) {
+            assertNotNull("$key", keys.code(key))
+        }
     }
 
     @Test

@@ -7,7 +7,7 @@ Merge na `main` publica um APK novo (`.github/workflows/apk.yml`, job `release`)
 ## Onde mexer
 - `core/`: lógica pura, sem Android (protocolos IR, catálogo, candidatos do assistente). Testa em JVM comum: `./gradlew :core:test`.
 - `app/`: telas (Compose), envio pelo emissor IR do aparelho (`ir/IrSender.kt`), aparelhos salvos e atualização dentro do app (`update/`).
-- `app/src/main/assets/catalogo/` é gerado por `tools/catalogo/` a partir do Flipper-IRDB: mudança feita à mão se perde.
+- `app/src/main/assets/catalogo/` é gerado por `tools/catalogo/` a partir do Flipper-IRDB e das tabelas de `tools/catalogo/extras/` (marcas que a base não tem): mudança feita à mão se perde.
 
 ## Testes
 - `./gradlew :core:test testDebugUnitTest assembleDebug` (o mesmo do CI, em todo PR).

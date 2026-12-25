@@ -98,6 +98,12 @@ class AddDeviceScreenshotTest {
     fun marcaAr() = shot("marca-ar", waitFor = "MAIS COMUNS") { pickType(DeviceType.AC) }
 
     @Test
+    fun marcaKomeco() = shot("marca-komeco", waitFor = "Komeco") {
+        pickType(DeviceType.AC)
+        search("kom")
+    }
+
+    @Test
     fun teste() = shot("teste") { third() }
 
     @Test
