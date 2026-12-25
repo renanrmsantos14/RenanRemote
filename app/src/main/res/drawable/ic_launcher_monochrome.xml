@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesmo direcional em uma cor só, para o ícone temático do Android 13+ (o sistema pinta).
+     O anel é um pouco maior que o disco colorido para as setas não encostarem nele. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="3"
+        android:pathData="M27,54a27,27 0,1 0,54 0a27,27 0,1 0,-54 0" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M50.1,36.1L54,32.2L57.9,36.1M50.1,71.9L54,75.8L57.9,71.9M36.1,50.1L32.2,54L36.1,57.9M71.9,50.1L75.8,54L71.9,57.9" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M43,54a11,11 0,1 0,22 0a11,11 0,1 0,-22 0" />
+</vector>

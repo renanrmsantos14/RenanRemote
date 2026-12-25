@@ -1,5 +1,6 @@
 package br.renan.renanremote.ui.kit
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,16 +12,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import br.renan.renanremote.R
 import br.renan.renanremote.catalog.DeviceType
 import br.renan.renanremote.ui.printPath
 import br.renan.renanremote.ui.theme.RemotePalette
@@ -118,6 +126,46 @@ class KitScreenshotTest {
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 row.forEach { androidx.compose.material3.Icon(it, null, Modifier.size(40.dp)) }
             }
+        }
+    }
+
+    /** O ícone como o launcher mostra: só os 72 dp do meio das camadas de 108 dp, recortados na forma. */
+    @Composable
+    private fun AppIcon(size: Dp, shape: Shape, tint: Color? = null) {
+        val layers = if (tint == null) {
+            listOf(R.drawable.ic_launcher_tile, R.drawable.ic_launcher_foreground)
+        } else {
+            listOf(R.drawable.ic_launcher_monochrome)
+        }
+        val filter = tint?.let { ColorFilter.tint(it) }
+        // O fundo claro só aparece no temático; no colorido, o ic_launcher_tile cobre tudo.
+        Box(Modifier.size(size).clip(shape).background(Color(0xFFCFE8D8)), contentAlignment = Alignment.Center) {
+            layers.forEach {
+                Image(painterResource(it), null, Modifier.requiredSize(size * 1.5f), colorFilter = filter)
+            }
+        }
+    }
+
+    @Test
+    fun iconeDoApp() = shot("icone-do-app", gap = 14.dp) {
+        val squircle = RoundedCornerShape(27)
+        Label("Tela inicial")
+        for (wallpaper in listOf(Color(0xFF1B263B), Color(0xFFE9E4DA))) {
+            Row(
+                Modifier.fillMaxWidth().clip(RemoteShapes.Card).background(wallpaper).padding(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AppIcon(96.dp, squircle)
+                AppIcon(56.dp, squircle)
+                AppIcon(56.dp, CircleShape)
+                AppIcon(40.dp, squircle)
+            }
+        }
+        Label("Ícone temático")
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            AppIcon(56.dp, squircle, tint = Color(0xFF12372A))
+            AppIcon(56.dp, CircleShape, tint = Color(0xFF12372A))
         }
     }
 
