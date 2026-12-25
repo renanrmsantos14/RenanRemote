@@ -12,7 +12,7 @@ Controle remoto universal para Android: usa o emissor infravermelho do celular (
 O infravermelho é de mão única: o app não sabe se a TV está ligada. Só o ar Consul guarda estado, porque cada comando dele leva o estado inteiro.
 
 ## Códigos
-- Catálogo de 1.420 controles gerado do [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (CC0) por `tools/catalogo/` e gravado em `app/src/main/assets/catalogo/`.
+- Catálogo de 1.421 controles gerado por `tools/catalogo/` e gravado em `app/src/main/assets/catalogo/`: 1.420 do [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB) (CC0) e o ar Komeco, do [SmartIR](https://github.com/smartHomeHub/SmartIR) (MIT).
 - 14 formatos de sinal (NEC, Samsung32, RC5, RC6, Sony SIRC, Kaseikyo, RCA, Pioneer e variações) mais gravações brutas, em `core/`. Os codificadores são conferidos contra gravações de controles de verdade.
 - Ar Consul em `core/src/main/kotlin/br/renan/renanremote/ir/ConsulIr.kt`: modelo A (Bem Estar CBV/CBY, protocolo Whirlpool de 21 bytes) e modelo B (Consul mais antigo, 7 bytes repetidos 3 vezes), conferidos contra capturas dos controles originais.
 - Fonte da interface: Geist (licença OFL).

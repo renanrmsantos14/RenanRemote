@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Gera o catálogo de códigos IR do app a partir do Flipper-IRDB (CC0). Ver README.md."""
+"""Gera o catálogo de códigos IR do app a partir do Flipper-IRDB (CC0) e das tabelas em extras/. Ver README.md."""
 
 import argparse
+import base64
 import collections
 import json
 import os
@@ -29,6 +30,15 @@ KEY_ENUM = os.path.join(
     "catalog", "Key.kt",
 )
 LOOSE_BRAND = "Outras"
+
+# Tabelas de ar do SmartIR (MIT), copiadas sem mudança do commit do README. Cada uma traz um sinal por
+# estado (modo, ventilação e grau); o controle básico do app não tem ventilação, então fica a automática.
+SMARTIR = os.path.join(HERE, "extras", "smartir")
+SMARTIR_FAN = "auto"
+SMARTIR_BY_DEGREE = (("cool", "Cool"), ("heat", "Heat"))
+SMARTIR_SINGLE = (("dry", "Dry"), ("fan_only", "Fan"), ("heat_cool", "Auto"))
+SMARTIR_SINGLE_DEGREE = 23
+BROADLINK_IR = 0x26
 
 # Os mesmos rótulos de IrProtocol (core/.../ir/IrCode.kt).
 PROTOCOLS = {
@@ -177,6 +187,57 @@ def fit(durations):
     return frame if len(frame) >= MIN_FRAME and sum(frame) + RAW_GAP <= MAX_SIGNAL else []
 
 
+def broadlink(code):
+    """Durações em µs de um pacote IR do Broadlink em Base64, sem a pausa do fim."""
+    packet = base64.b64decode(code)
+    if packet[:1] != bytes([BROADLINK_IR]):
+        sys.exit("extras/smartir: pacote que não é de infravermelho")
+    # O segundo byte manda repetir o sinal; a gravação do app sai uma vez só.
+    if packet[1]:
+        sys.exit("extras/smartir: pacote com repetição, que o gerador não converte")
+    data = packet[4 : 4 + int.from_bytes(packet[2:4], "little")]
+    durations, i = [], 0
+    while i < len(data):
+        ticks, i = data[i], i + 1
+        # Zero avisa que a duração não coube num byte: vem nos dois seguintes.
+        if ticks == 0:
+            ticks, i = int.from_bytes(data[i : i + 2], "big"), i + 2
+        # A unidade do Broadlink é 2^-15 s, na conta que a documentação do protocolo indica.
+        durations.append(round(ticks * 8192 / 269))
+    # Duração zero é pacote cortado ou com enchimento dentro do tamanho: o Android recusa transmitir.
+    if not all(durations):
+        sys.exit("extras/smartir: pacote com duração zero")
+    # O pacote termina na pausa até o próximo envio, que não faz parte do sinal.
+    return durations if len(durations) % 2 else durations[:-1]
+
+
+def smartir_profiles():
+    """Um perfil de ar por tabela: desligar, frio e calor grau a grau, e seco, ventilar e auto."""
+    profiles = []
+    for name in sorted(f for f in os.listdir(SMARTIR) if f.endswith(".json")):
+        with open(os.path.join(SMARTIR, name), encoding="utf-8") as file:
+            table = json.load(file)
+        if (table["supportedController"], table["commandsEncoding"]) != ("Broadlink", "Base64"):
+            sys.exit(f"extras/smartir/{name}: só tabela do Broadlink em Base64")
+        commands = table["commands"]
+        degrees = range(int(table["minTemperature"]), int(table["maxTemperature"]) + 1)
+        states = [("Off", commands["off"])]
+        states += [(f"{label}_{d}", commands[mode][SMARTIR_FAN][str(d)])
+                   for mode, label in SMARTIR_BY_DEGREE for d in degrees]
+        states += [(label, commands[mode][SMARTIR_FAN][str(SMARTIR_SINGLE_DEGREE)])
+                   for mode, label in SMARTIR_SINGLE]
+        keys = []
+        for label, code in states:
+            durations = fit(broadlink(code))
+            if not durations:
+                sys.exit(f"extras/smartir/{name}: '{label}' longo demais para transmitir")
+            keys.append((label.upper(), label, f"R {DEFAULT_CARRIER} " + ",".join(map(str, durations))))
+        models = [m for m in table["supportedModels"] if m.lower() != "unknown"]
+        model = clean(", ".join(models)) or "SmartIR " + name[: -len(".json")]
+        profiles.append((clean(table["manufacturer"]), model, f"smartir/codes/climate/{name}", keys))
+    return profiles
+
+
 def clean(text):
     """Sem tabulação nem quebra de linha: são os separadores do formato."""
     return " ".join("".join(c if c.isprintable() else " " for c in text).split())
@@ -268,6 +329,10 @@ def main():
     commit = head or "desconhecido"
 
     names = Names(os.path.join(HERE, "nomes.json"))
+    extras = {"ar": smartir_profiles()}
+    unknown = {key_id for *_, keys in extras["ar"] for key_id, *_ in keys} - known_ids()
+    if unknown:
+        sys.exit(f"extras/smartir: ids fora de Key.kt: {sorted(unknown)}")
     os.makedirs(OUTPUT, exist_ok=True)
     index = [f"commit\t{commit}", "# tipo\tmarcas\tperfis\tteclas"]
     table = [("tipo", "arquivos", "perfis", "marcas", "teclas", "com id", "% com id", "bytes")]
@@ -276,7 +341,11 @@ def main():
 
     for tipo in TYPES:
         profiles, stats, discarded, unnamed = read_type(args.fonte, tipo, names)
-        profiles = merge_brands(profiles)
+        added = extras.get(tipo, [])
+        added_keys = sum(len(keys) for *_, keys in added)
+        profiles = merge_brands(profiles + added)
+        for field, count in (("arquivos", len(added)), ("teclas", added_keys), ("com id", added_keys)):
+            stats[field] += count
         brands = len({p[0] for p in profiles})
         lines = []
         for brand, model, origin, keys in profiles:

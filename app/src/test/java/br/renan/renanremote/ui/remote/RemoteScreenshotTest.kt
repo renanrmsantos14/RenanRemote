@@ -112,6 +112,9 @@ class RemoteScreenshotTest {
     fun arBasico() = shot("ar-basico", real(DeviceType.AC, "Chigo", "Chigo KRF-51G 79F", "Ar do escritório", "Escritório"))
 
     @Test
+    fun arKomeco() = shot("ar-komeco", real(DeviceType.AC, "Komeco", "SmartIR 2620", "Ar da sala"))
+
+    @Test
     fun semEmissor() = shot("sem-emissor", tv, emitter = false)
 
     @Test

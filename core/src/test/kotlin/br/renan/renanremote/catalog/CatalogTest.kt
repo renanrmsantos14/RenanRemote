@@ -2,14 +2,16 @@ package br.renan.renanremote.catalog
 
 import br.renan.renanremote.ir.IrCode
 import br.renan.renanremote.ir.IrEncoder
+import br.renan.renanremote.ir.IrMatch
 import br.renan.renanremote.ir.IrProtocol
+import java.io.File
+import java.io.StringReader
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.io.StringReader
 
 /** Confere o asset de verdade, o mesmo que vai dentro do app. */
 class CatalogTest {
@@ -83,6 +85,30 @@ class CatalogTest {
 
         assertTrue(samsung.any { it.code(Key.POWER) == power })
         assertEquals("P Samsung32 7 2", power.toText())
+    }
+
+    @Test
+    fun `ar komeco tem desligar, frio e calor grau a grau e os tres modos sem grau`() {
+        val komeco = catalog.getValue(DeviceType.AC).single { it.brand == "Komeco" }
+        val ids = komeco.keys.map { it.key?.name }
+
+        val degrees = (17..30).flatMap { listOf("COOL_$it", "HEAT_$it") }
+        assertEquals((listOf("OFF", "DRY", "FAN", "AUTO") + degrees).toSet(), ids.toSet())
+    }
+
+    @Test
+    fun `ar komeco manda o mesmo sinal de um controle gravado por outra base`() {
+        // A tabela do Komeco (SmartIR) e a gravação do Timberk (Flipper-IRDB) são o mesmo protocolo, o do Midea.
+        val ac = catalog.getValue(DeviceType.AC)
+        val komeco = ac.single { it.brand == "Komeco" }
+        val recorded = ac.single { it.source == "ACs/Timberk/Timberk_RG05D4-BGE.ir" }
+
+        for (key in listOf(Key.OFF, Key.COOL_17, Key.COOL_23, Key.HEAT_23, Key.HEAT_30, Key.FAN)) {
+            val ours = IrEncoder.encode(komeco.code(key)!!)
+            val theirs = IrEncoder.encode(recorded.code(key)!!)
+            assertTrue("$key", IrMatch.same(ours, theirs))
+        }
+        assertFalse(IrMatch.same(IrEncoder.encode(komeco.code(Key.COOL_17)!!), IrEncoder.encode(komeco.code(Key.COOL_18)!!)))
     }
 
     @Test

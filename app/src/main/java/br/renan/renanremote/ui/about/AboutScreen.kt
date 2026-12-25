@@ -42,10 +42,10 @@ private const val SOURCE_CODE = "github.com/renanrmsantos14/RenanRemote"
 /** Versão, atualização e créditos. Tudo vem de dentro do app: funciona sem internet. */
 @Composable
 fun AboutScreen(update: UpdateUi?, onInstallUpdate: () -> Unit, onBack: () -> Unit) {
-    var license by rememberSaveable { mutableStateOf(false) }
+    var notice by rememberSaveable { mutableStateOf<Notice?>(null) }
     val assets = LocalContext.current.assets
-    if (license) {
-        License(assets, onBack = { license = false })
+    notice?.let {
+        License(it, assets, onBack = { notice = null })
         return
     }
     val catalog = remember(assets) { CatalogInfo.read(assets.text("catalogo/indice.txt")) }
@@ -63,7 +63,11 @@ fun AboutScreen(update: UpdateUi?, onInstallUpdate: () -> Unit, onBack: () -> Un
             Text("Flipper-IRDB (CC0)", style = RemoteType.CardTitle)
             Detail("$count controles · commit ${catalog.commit.take(7)}")
         }
-        Block("Fonte", onClick = { license = true }) {
+        Block("Ar Komeco", onClick = { notice = Notice.SmartIr }) {
+            Text("SmartIR", style = RemoteType.CardTitle)
+            Detail("Licença MIT")
+        }
+        Block("Fonte", onClick = { notice = Notice.Geist }) {
             Text("Geist", style = RemoteType.CardTitle)
             Detail("Licença OFL")
         }
@@ -87,12 +91,18 @@ internal class CatalogInfo(val commit: String, val controls: Int) {
     }
 }
 
+/** Licenças que pedem o texto junto da obra. */
+private enum class Notice(val title: String, val asset: String) {
+    SmartIr("Licença do SmartIR", "licencas/smartir-mit.txt"),
+    Geist("Licença da Geist", "licencas/geist-ofl.txt"),
+}
+
 @Composable
-private fun License(assets: AssetManager, onBack: () -> Unit) {
+private fun License(notice: Notice, assets: AssetManager, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    val text = remember(assets) { assets.text("licencas/geist-ofl.txt") }
+    val text = remember(notice, assets) { assets.text(notice.asset) }
     Page {
-        TopBar("Licença da Geist", onBack)
+        TopBar(notice.title, onBack)
         Text(text, style = RemoteType.Secondary, color = RemotePalette.TextKey)
     }
 }
